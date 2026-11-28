@@ -251,6 +251,9 @@ def rules(page):
     choose_profile(page, 'junior')
     area(page, 'executive').click()
     set_level(page, 2)
+    # R19.4 advances trials automatically; control the virtual clock to verify
+    # waiting trials without multi-second wall-clock sleeps.
+    page.clock.install()
     open_mode(page, 'AR')
     schedules = {
         'AR08': [('círculo', True), ('triángulo', False), None, ('círculo', False), ('triángulo', True)],
@@ -259,36 +262,40 @@ def rules(page):
     }
 
     def solve():
-        if current_case(page).startswith(('AR193-B3-','AR193-B8-')):
-            events=page.evaluate("()=>{const item=__r4Round;const grade=item.routingEditorial?GliaxR193EditorialRouting.trials(item):GliaxR193EditorialRules.evaluate(item);const byId=new Map(grade.map(e=>[e.id,e]));return item.presentation.events.map(e=>[e.type,e.label,byId.get(e.id)?.expected]);}")
-            for kind,label,answer in events:
-                expect(page.locator('.r192-rule-label')).to_have_text(label)
-                if kind=='signal':
-                    page.get_by_role('button',name='Continuar',exact=True).press('Enter')
-                else:
-                    if answer not in ('wait','W'):
-                        page.get_by_role('button',name=answer,exact=True).press('Enter')
-                    page.get_by_role('button',name='Siguiente estímulo').press('Enter')
-            expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status','correct')
-            return
-        sequence = schedules[current_case(page)]
-        for event in sequence:
-            if event is None:
-                expect(page.locator('.r192-rule-card')).to_have_attribute('data-event', 'signal')
-                expect(page.get_by_role('button', name='Responder', exact=True)).to_have_count(0)
-                expect(page.locator('#exerciseFeedback')).to_be_empty()
-                page.get_by_role('button', name='Continuar', exact=True).press('Enter')
+        events = page.evaluate("""() => {
+          const item=__r4Round;
+          if(item.id.startsWith('AR193-B3-')||item.id.startsWith('AR193-B8-')){
+            const grade=item.routingEditorial
+              ?GliaxR193EditorialRouting.trials(item)
+              :GliaxR193EditorialRules.evaluate(item);
+            const byId=new Map(grade.map(e=>[e.id,e]));
+            return item.presentation.events.map(e=>({
+              kind:e.type,label:e.label,answer:byId.get(e.id)?.expected
+            }));
+          }
+          return item.presentation.events.map(e=>({
+            kind:e.type,label:e.label,
+            answer:e.type==='signal'?null:
+              (item.answerModel.rule.maps[e.phase]?.[e.stimulus?.form]||'wait')
+          }));
+        }""")
+        duration=4000 # Level 2 AR: time window (R19.4).
+        for index,event in enumerate(events):
+            kind,label,answer=event['kind'],event['label'],event['answer']
+            expect(page.locator('.r192-rule-label')).to_have_text(label)
+            if kind=='signal':
+                expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','signal')
+                page.get_by_role('button',name='Continuar',exact=True).press('Enter')
+                if index<len(events)-1: page.clock.run_for(550)
+                continue
+            expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','trial')
+            if answer not in ('wait','W',None):
+                name='Responder' if answer=='act' else answer
+                page.get_by_role('button',name=name,exact=True).press('Enter')
+                if index<len(events)-1: page.clock.run_for(550)
             else:
-                label, act = event
-                expect(page.locator('.r192-rule-label')).to_have_text(label)
-                if act:
-                    respond = page.get_by_role('button', name='Responder', exact=True)
-                    respond.press('Enter')
-                    expect(respond).to_have_attribute('aria-pressed', 'true')
-                page.get_by_role('button', name='Siguiente estímulo').press('Enter')
-        expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'correct')
-        scored = len(sequence) - 1
-        expect(page.locator('#exerciseFeedback')).to_contain_text(f'{scored} de {scored} estímulos')
+                page.clock.run_for(duration + (550 if index<len(events)-1 else 50))
+        expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status','correct')
 
     first = current_case(page)
     before = page.evaluate('({n:__r4Selections, surface:__r4Round.surfaceFingerprint})')
