@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/r195-qa.yml'
       - 'js/**'
+      - 'supabase/functions/request-learning-content/**'
       - 'tests/**'
       - 'tools/**'
       - 'index.html'
