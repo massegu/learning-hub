@@ -40,8 +40,8 @@ test('availability, exclusions, quotas and previous worksheet requests remain di
     {...base,kind:'worksheet',client_revision:13,level:2,domains:['executive'],questions:6}]);
   assert.equal(response[0].status,200);
   const byId=new Map(response[0].data.families.map(family=>[family.id,family]));
-  assert.equal(byId.get('executive:wait').available,0);
-  assert.equal(byId.get('executive:wait').status,'interactive');
+  // R19.2 removed guided waiting from the available modalities altogether.
+  assert.equal(byId.has('executive:wait'),false);
   assert.equal(byId.get('memory:recall').available,0);
   assert.equal(byId.get('executive:deduction').status,'adapted');
   assert.equal(byId.get('teenLanguage:words').orientation.primary,'curricular');
