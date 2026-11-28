@@ -26,7 +26,7 @@
       : [];
   }
 
-  function createSession(seed) {
+  function createSession(seed, context = {}) {
     const sessionSeed = seed ?? Array.from(root.crypto.getRandomValues(new Uint32Array(2))).join('-');
     const selector = root.GliaxR192Selector.createSelector(sessionSeed, {prioritizeStructuralDiversity: true});
     const turns = new Map();
@@ -38,13 +38,20 @@
       const turn = turns.get(slot) ?? 0;
       const seedForRound = root.GliaxR192Selector.presentationSeed(sessionSeed, query, turn);
       const pool = candidates({...query, seed: seedForRound, includeEditorial:true});
-      const selection = selector.next(query, pool, adaptiveWeight);
-      if (!selection) return null;
-      turns.set(slot, turn + 1);
-      selection.item.interactiveOnly = true;
-      selection.item.singleCase = pool.length === 1;
-      selection.item.caseCount = pool.length;
-      return selection.item;
+      const r195 = root.GliaxR195Antirepetition;
+      const selected = r195?.enabled() && !context.sessionOnly && context.profileId && context.userId
+        ? r195.choose({api:context.api,profileId:context.profileId,userId:context.userId,
+            query,pool,seed:seedForRound})
+        : selector.next(query, pool, adaptiveWeight);
+      const finalize = selection => {
+        if (!selection?.item) return null;
+        turns.set(slot, turn + 1);
+        selection.item.interactiveOnly = true;
+        selection.item.singleCase = pool.length === 1;
+        selection.item.caseCount = pool.length;
+        return selection.item;
+      };
+      return typeof selected?.then === 'function' ? selected.then(finalize) : finalize(selected);
     }
 
     return {next};
@@ -458,7 +465,14 @@
     else renderExecutive(item, ui, finish);
     area.append(repeat);
     prompt.focus();
+    const stopR195 = root.GliaxR195Antirepetition?.observeVisible(item, root.LearningAPI, prompt, error => {
+      const warning = node('p', 'No se ha podido confirmar el registro de este ejercicio. Antes de continuar, comprueba la conexión.', 'muted r192-note');
+      warning.setAttribute('role','alert');
+      visual.append(warning);
+      console.warn('R19.5 exposure not confirmed', error?.message);
+    }) ?? (()=>{});
     return () => {
+      stopR195();
       stopRuleAction?.();
       if (ui.observe) document.removeEventListener('visibilitychange', visibilityChanged);
       area.replaceChildren();
