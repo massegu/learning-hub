@@ -1724,7 +1724,10 @@
         $('#r193Adaptive').checked = usesAdaptation();
         const practice=window.GliaxR192Practice;
         const age=window.AgeStages.route(profile),level=state.levels[subject]||1;
-        r192Session??=practice.createSession();
+        r192Session??=practice.createSession(undefined, {
+          api:API, profileId:profile?.id, userId:API.user?.id,
+          sessionOnly:Boolean(profile?._sessionOnly || API.isIndependent?.(profile?.id))
+        });
         if(!r192Round||r192Round.family!==r192Family||r192Round.ageBand!==age||r192Round.level!==level){
           const byVersion=new Map();
           const factor=usesAdaptation()?entry=>{
@@ -1734,7 +1737,8 @@
             }
             return longitudinal.weight(byVersion.get(version).get(entry.mechanism));
           }:undefined;
-          r192Round=r192Session.next(r192Family,subject,age,level,factor);
+          r192Round=await r192Session.next(r192Family,subject,age,level,factor);
+          if (profile!==requestedProfile || subject!==requestedSubject || generation!==requestGeneration) return;
         }
         const item=r192Round;
         if(!item)throw new Error('Esta práctica no está disponible en este nivel.');
