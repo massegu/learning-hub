@@ -100,7 +100,7 @@ test('does not silently repeat exhausted cases',async()=>{
  assert.equal((await choose(t.api)).reason,'coverage_exhausted');
 });
 test('invalid levels are rejected rather than promoted',async()=>{
- const t=setup();await assert.rejects(choose(t.api,{...q,level:4}),/invalid query/);
+ const t=setup();await assert.rejects(choose(t.api,{...q,level:4}),/invalid selection query/);
 });
 
 test('unshown reservation can be released and reselected for the same profile',async()=>{
