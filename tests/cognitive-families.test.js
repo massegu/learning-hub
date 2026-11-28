@@ -23,12 +23,12 @@ test('cognitive families keep canonical age/level metadata and localized deliver
  for(const age of ages)for(const level of [1,2,3]){assert.equal(families.pool(age,'executive',level).some(it=>it.cognitiveTask.kind==='contradiction'),false);assert.equal(families.pool(age,'attention',level).some(it=>it.cognitiveTask.kind==='information'),false);assert.ok(families.pool(age,'attention',level).every(it=>it.cognitiveTask.kind==='contradiction'));}
  for(const age of ages)for(const level of [1,2,3])assert.ok(families.pool(age,'language',level,'words').length>0);
 });
-test('guided waiting is not selected in ordinary practice, while historical content remains valid',()=>{
- for(const age of ages)for(const level of [1,2,3])assert.ok(families.pool(age,'executive',level).every(it=>it.cognitiveTask.kind!=='guidedWait'));
-
- const rows=ages.flatMap(age=>[1,2,3].map(level=>families.pool(age,'executive',level,'wait')[0]));
- for(const it of rows){const t=it.cognitiveTask;assert.equal(t.kind,'guidedWait');assert.equal(t.answer[0],'complete');assert.equal(it.printable,'interactive-only');assert.equal(it.motorDemand,'none');assert.equal(it.mechanic,'guided_wait_v1');assert.ok(t.intervalMs>0);assert.equal(families.grade(it,['complete']),true);assert.equal(families.grade(it,['act']),false);}
- assert.deepEqual([1,2,3].map(level=>families.pool('early','executive',level,'wait')[0].cognitiveTask.intervalMs),[4000,6000,8000]);
+test('guided waiting is removed from all exercise modalities and remains absent at each age and level',()=>{
+ for(const age of ages)for(const level of [1,2,3]){
+  const general=families.pool(age,'executive',level);
+  assert.ok(general.every(it=>it.cognitiveTask.kind!=='guidedWait'));
+  assert.deepEqual(families.pool(age,'executive',level,'wait'),[]);
+ }
  assert.equal(families.pool('early','executive',1,'rules')[0].cognitiveTask.kind,'ruleDiscovery');
 });
 test('solutions derive independently from clues, facts, constraints, dependencies and rule history',()=>{
@@ -58,7 +58,7 @@ test('solutions derive independently from clues, facts, constraints, dependencie
  }
 });
 test('difficulty changes actual loads while elementary recognition, distinct pictures and language stay accessible',()=>{
- for(const age of ages)for(const family of Object.keys(families.definitions)){
+ for(const age of ages)for(const family of Object.keys(families.definitions).filter(family=>family!=='wait')){
   const domain=['words','falling'].includes(family)?languageDomain(age):family==='contradiction'?'attention':'executive';const rows=[1,2,3].map(l=>families.pool(age,domain,l,family)[0]);
   assert.notDeepEqual(rows[0].difficultyProfile,rows[1].difficultyProfile);assert.notDeepEqual(rows[1].difficultyProfile,rows[2].difficultyProfile);
   if(family==='change')assert.ok(rows[2].cognitiveTask.steps.length>rows[0].cognitiveTask.steps.length);
@@ -80,7 +80,7 @@ test('authenticated delivery persists usage/history, gates cached clients and ro
  for(const row of requests('teen',denied.map(x=>({...base,...x}))))assert.ok([400,409].includes(row.status));
  const rows=requests('teen',Array.from({length:18},()=>base));const items=rows.map(r=>{assert.equal(r.status,200);return r.data.items[0];});
  assert.equal(new Set(items.map(x=>x.id)).size,18);for(let i=1;i<items.length;i++){assert.notEqual(items[i].semanticFamily,items[i-1].semanticFamily);assert.notEqual(items[i].scenarioFamily,items[i-1].scenarioFamily);assert.equal(rows[i].data.usage.used,rows[i-1].data.usage.used+1);}
- for(const age of ages)for(const family of Object.keys(families.definitions)){
+ for(const age of ages)for(const family of Object.keys(families.definitions).filter(family=>family!=='wait')){
   const domain=['words','falling'].includes(family)?languageDomain(age):family==='contradiction'?'attention':'executive';const [row]=requests(age,[{...base,domain,profile_id:age,cognitive_family:family,client_revision:family==='falling'?14:11,locale:'es_ar'}]);assert.equal(row.status,200);assert.equal(row.data.items[0].ageRoute,age);families.validate(row.data.items[0]);
  }
 });
