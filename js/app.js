@@ -1398,7 +1398,7 @@
     fallingButton.setAttribute('aria-pressed',String(cognitiveOnly&&cognitiveFamily==='falling'));
     if(!cognitiveBank.length&&!capability.speed.words&&!capability.fallingWords)cognitiveOnly=false;
     $('#cognitiveMode').classList.add('hidden');
-    const families=[...new Set(cognitiveBank.map(it=>it.cognitiveTask.kind==='guidedWait'?'wait':it.cognitiveTask.kind))].filter(kind=>kind!=='wait');
+    const families=[...new Set(cognitiveBank.map(it=>it.cognitiveTask.kind==='guidedWait'?'wait':it.cognitiveTask.kind==='ruleDiscovery'?'rules':it.cognitiveTask.kind))].filter(kind=>kind!=='wait');
     if(subject==='attention'&&families.includes('contradiction')&&!guidedSession?.randomFamilies)cognitiveFamily='contradiction';
     else if(!families.includes(cognitiveFamily)&&!(waitAvailable&&cognitiveFamily==='wait')&&!(capability.fallingWords&&cognitiveFamily==='falling')&&!(capability.speed.words&&cognitiveFamily==='words'))cognitiveFamily='';
     const familyModes=$('#cognitiveFamilyModes');
