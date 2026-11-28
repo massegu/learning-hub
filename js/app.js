@@ -1737,8 +1737,15 @@
             }
             return longitudinal.weight(byVersion.get(version).get(entry.mechanism));
           }:undefined;
-          r192Round=await r192Session.next(r192Family,subject,age,level,factor);
-          if (profile!==requestedProfile || subject!==requestedSubject || generation!==requestGeneration) return;
+          const reservedRound=await r192Session.next(r192Family,subject,age,level,factor);
+          if (profile!==requestedProfile || subject!==requestedSubject || generation!==requestGeneration) {
+            // Profile or subject changed while reservation was in flight.
+            // Never mount or confirm an exercise for the previous profile.
+            window.GliaxR195Antirepetition?.releaseUnpresented(reservedRound,{...API,user:{id:requestedProfile?.account_id||API.user?.id}})
+              .catch(error=>console.warn('R19.5 stale reservation awaiting expiry',error?.message));
+            return;
+          }
+          r192Round=reservedRound;
         }
         const item=r192Round;
         if(!item)throw new Error('Esta práctica no está disponible en este nivel.');
