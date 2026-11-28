@@ -1,0 +1,4046 @@
+{
+  "schema": "gliax.r195.server-reference-manifest.v1",
+  "origin_branch": "integration/gliax-r195-concurrency-20261128",
+  "reference_type": "technical_reference_only",
+  "editorial_approval": false,
+  "count": 500,
+  "sources": [
+    {
+      "path": "js/gliax-r193-editorial-logic-data.js",
+      "blob_sha": "672feced1f67de89deba96b2f145dbbcde7845e3",
+      "content_version": "r19.3-editorial-3"
+    },
+    {
+      "path": "js/gliax-r193-editorial-plan-data.js",
+      "blob_sha": "cafc7dc9a2242198ffd10464b2fb1ac4300ae1c7",
+      "content_version": "r19.3-editorial-2"
+    },
+    {
+      "path": "js/gliax-r193-editorial-routing-data.js",
+      "blob_sha": "efd14fc701167a69c122736cfa845278f5337700",
+      "content_version": "r19.3-editorial-5"
+    },
+    {
+      "path": "js/gliax-r193-editorial-executive.js",
+      "blob_sha": "485282d4d24afb069aff1f7d582f37980739ae07",
+      "content_version": "r19.3-editorial-1"
+    },
+    {
+      "path": "js/gliax-r193-editorial.js",
+      "blob_sha": "614136724933c62a6ed79e4561d54d1fb9b6d7a5",
+      "content_version": "r19.3-editorial-1"
+    },
+    {
+      "path": "js/gliax-r193-editorial-inquiry.js",
+      "blob_sha": "78043aafd7e677acb5694ca86dedb9ea451c7292",
+      "content_version": "r19.3-editorial-4"
+    },
+    {
+      "path": "js/gliax-r193-editorial-rule-batch.js",
+      "blob_sha": "8c9907ef6ed6598cdff5f0565dc7180790e74281",
+      "content_version": "r19.3-editorial-4"
+    }
+  ],
+  "cases": [
+    {
+      "id": "AR193-01",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "AR193-B3-01",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-02",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-03",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-04",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-05",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-06",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-07",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-08",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-09",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-10",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-11",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B3-12",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-rule-batch.js"
+    },
+    {
+      "id": "AR193-B8-01",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-02",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-03",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-04",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-05",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-06",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-07",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-08",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-09",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-10",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-11",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-12",
+      "family": "AR",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-13",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-14",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-15",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-16",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-17",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-18",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-19",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-20",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-21",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-22",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-23",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-24",
+      "family": "AR",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-25",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-26",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-27",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-28",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-29",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-30",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-31",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-32",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-33",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-34",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-35",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-36",
+      "family": "AR",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-37",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-38",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-39",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-40",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-41",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-42",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-43",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-44",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-45",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-46",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "AR193-B8-47",
+      "family": "AR",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-5",
+      "source": "js/gliax-r193-editorial-routing-data.js"
+    },
+    {
+      "id": "CO193-01",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "CO193-B2-01",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-02",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-03",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-04",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-05",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-06",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-07",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-08",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-09",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-10",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-11",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-12",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-13",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-14",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-15",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-16",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-17",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B2-18",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-19",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-20",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-21",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-22",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-23",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-24",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-25",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-26",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-27",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-28",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-29",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-30",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-31",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-32",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-33",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-34",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-35",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-36",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-37",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B5-38",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-39",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-40",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-41",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-42",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-43",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-44",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-45",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-46",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-47",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-48",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-49",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-50",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-51",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-52",
+      "family": "goal-change",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-53",
+      "family": "goal-change",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-54",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-55",
+      "family": "goal-change",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-56",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-57",
+      "family": "goal-change",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-58",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CO193-B7-59",
+      "family": "goal-change",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "CP193-01",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "CP193-B1-01",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-02",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-03",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-04",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-05",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-06",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-07",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-08",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-09",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-10",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-11",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-12",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-13",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-14",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-15",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-16",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-17",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B1-18",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-19",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-20",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-21",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-22",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-23",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-24",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-25",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-26",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-27",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-28",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-29",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-30",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-31",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-32",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-33",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-34",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-35",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-36",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-37",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B4-38",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-39",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-40",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-41",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-42",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-43",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-44",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-45",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-46",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-47",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-48",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-49",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-50",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-51",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-52",
+      "family": "CP",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-53",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-54",
+      "family": "CP",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-55",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-56",
+      "family": "CP",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-57",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-58",
+      "family": "CP",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "CP193-B6-59",
+      "family": "CP",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "EC193-01",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial.js"
+    },
+    {
+      "id": "EC193-02",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial.js"
+    },
+    {
+      "id": "EC193-03",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial.js"
+    },
+    {
+      "id": "EC193-04",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial.js"
+    },
+    {
+      "id": "EC193-05",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial.js"
+    },
+    {
+      "id": "EC193-B2-01",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-02",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-03",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-04",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-05",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-06",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-07",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-08",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-09",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-10",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-11",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-12",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-13",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-14",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-15",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-16",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-17",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-18",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-19",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-20",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-21",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-22",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-23",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B2-24",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-25",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-26",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-27",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-28",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-29",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-30",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-31",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-32",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-33",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-34",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-35",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-36",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-37",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-38",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-39",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-40",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-41",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-42",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-43",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B5-44",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-45",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-46",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-47",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-48",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-49",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-50",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-51",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-52",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-53",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-54",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-55",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-56",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-57",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-58",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-59",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-60",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-61",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-62",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-63",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-64",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-65",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-66",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-67",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-68",
+      "family": "EC",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-69",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-70",
+      "family": "EC",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-71",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-72",
+      "family": "EC",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-73",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-74",
+      "family": "EC",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "EC193-B7-75",
+      "family": "EC",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "IN193-01",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "IN193-B3-01",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-02",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-03",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-04",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-05",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-06",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-07",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-08",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-09",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-10",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-11",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-12",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-13",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-14",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-15",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-16",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-17",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-18",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-19",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-20",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-21",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-22",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-23",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B3-24",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-01",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-02",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-03",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-04",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-05",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-06",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-07",
+      "family": "IN",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-08",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-09",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-10",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-11",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-12",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-13",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-14",
+      "family": "IN",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-15",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-16",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-17",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-18",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-19",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-20",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-21",
+      "family": "IN",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-22",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-23",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-24",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-25",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-26",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-27",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-28",
+      "family": "IN",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-29",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-30",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-31",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-32",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-33",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-34",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "IN193-B9-35",
+      "family": "IN",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-4",
+      "source": "js/gliax-r193-editorial-inquiry.js"
+    },
+    {
+      "id": "PL193-01",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "PL193-B1-01",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-02",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-03",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-04",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-05",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-06",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-07",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-08",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-09",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-10",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-11",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-12",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-13",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-14",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-15",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-16",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-17",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B1-18",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-19",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-20",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-21",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-22",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-23",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-24",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-25",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-26",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-27",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-28",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-29",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-30",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-31",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-32",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-33",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-34",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-35",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-36",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-37",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B4-38",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-39",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-40",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-41",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-42",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-43",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-44",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-45",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-46",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-47",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-48",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-49",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-50",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-51",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-52",
+      "family": "planning",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-53",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-54",
+      "family": "planning",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-55",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-56",
+      "family": "planning",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-57",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-58",
+      "family": "planning",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "PL193-B6-59",
+      "family": "planning",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "RT193-01",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "RT193-B2-01",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-02",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-03",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-04",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-05",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-06",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-07",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-08",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-09",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-10",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-11",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-12",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-13",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-14",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-15",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-16",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-17",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B2-18",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-19",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-20",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-21",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-22",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-23",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-24",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-25",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-26",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-27",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-28",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-29",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-30",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-31",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-32",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-33",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-34",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-35",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-36",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-37",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B5-38",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-39",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-40",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-41",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-42",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-43",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-44",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-45",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-46",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-47",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-48",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-49",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-50",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-51",
+      "family": "constraints",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-52",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-53",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-54",
+      "family": "constraints",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-55",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-56",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-57",
+      "family": "constraints",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-58",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "RT193-B7-59",
+      "family": "constraints",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-3",
+      "source": "js/gliax-r193-editorial-logic-data.js"
+    },
+    {
+      "id": "SU193-01",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-1",
+      "source": "js/gliax-r193-editorial-executive.js"
+    },
+    {
+      "id": "SU193-B1-01",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-02",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-03",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-04",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-05",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-06",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-07",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-08",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-09",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-10",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-11",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-12",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-13",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-14",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-15",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-16",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 1,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-17",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B1-18",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-19",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-20",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-21",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-22",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-23",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-24",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-25",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-26",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-27",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-28",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-29",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-30",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-31",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-32",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-33",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-34",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-35",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-36",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-37",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B4-38",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-39",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-40",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-41",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-42",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-43",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-44",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-45",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-46",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-47",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-48",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-49",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-50",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-51",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-52",
+      "family": "supervision",
+      "ageBand": "primary",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-53",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-54",
+      "family": "supervision",
+      "ageBand": "middle",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-55",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-56",
+      "family": "supervision",
+      "ageBand": "teen",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-57",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-58",
+      "family": "supervision",
+      "ageBand": "early",
+      "level": 3,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    },
+    {
+      "id": "SU193-B6-59",
+      "family": "supervision",
+      "ageBand": "junior",
+      "level": 2,
+      "contentVersion": "r19.3-editorial-2",
+      "source": "js/gliax-r193-editorial-plan-data.js"
+    }
+  ]
+}
