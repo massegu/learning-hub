@@ -33,7 +33,15 @@ def open_mode(page, family, item_id=None):
           modalities:document.querySelector('#r192Modalities')?.outerHTML.slice(0,1600),
           activeArea:document.querySelector('#exerciseTopic')?.textContent,
           selectedProfile:document.querySelector('#profileSelect')?.value,
-          page:document.querySelector('#exercisePrompt')?.textContent
+          page:document.querySelector('#exercisePrompt')?.textContent,
+          selectedLevel:document.querySelector('#activityOptions select')?.value,
+          homeButton:{
+            count:document.querySelectorAll('#homeLevels [data-home-area="executive"]').length,
+            bound:typeof document.querySelector('#homeLevels [data-home-area="executive"]')?.onclick,
+            name:document.querySelector('#homeLevels [data-home-area="executive"]')?.textContent.slice(0,120)
+          },
+          activeSection:[...document.querySelectorAll('.section.active-section')].map(e=>e.id),
+          errors:window.__r192PageErrors||[]
         })""")
         print('R192_DIAGNOSTIC',debug,flush=True)
         raise
@@ -464,6 +472,11 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE', '/usr/bin/chromium'), args=['--no-sandbox'])
             page = browser.new_page(viewport={'width': 1440, 'height': 1000})
+            page.add_init_script("""() => {
+              window.__r192PageErrors=[];
+              window.addEventListener('error', event => __r192PageErrors.push(String(event.message)));
+              window.addEventListener('unhandledrejection', event => __r192PageErrors.push(String(event.reason)));
+            }""")
             errors = []
             unexpected_service_requests = []
             page.on('pageerror', lambda error: errors.append(str(error)))
