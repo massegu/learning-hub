@@ -34,7 +34,9 @@ jobs:
       - name: Node regression (all test suites)
         run: npm test
       - name: Python regression (all unittest suites)
-        run: python3 -m unittest discover -s tests -p 'test_*.py'
+        run: |
+          mkdir -p ../work
+          python3 -m unittest discover -s tests -p 'test_*.py'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
