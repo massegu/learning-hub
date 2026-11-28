@@ -1741,7 +1741,7 @@
           if (profile!==requestedProfile || subject!==requestedSubject || generation!==requestGeneration) {
             // Profile or subject changed while reservation was in flight.
             // Never mount or confirm an exercise for the previous profile.
-            window.GliaxR195Antirepetition?.releaseUnpresented(reservedRound,{...API,user:{id:requestedProfile?.account_id||API.user?.id}})
+            window.GliaxR195Antirepetition?.releaseUnpresented(reservedRound,API)
               .catch(error=>console.warn('R19.5 stale reservation awaiting expiry',error?.message));
             return;
           }
