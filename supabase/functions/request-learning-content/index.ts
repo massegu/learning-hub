@@ -1197,6 +1197,13 @@ for(const ageKey of ["primary","middle","teen"]){
 
 function contentSignature(domain:string,item:any){
   // Text identity survives a changed question or level. Ten sources rotate before reuse.
+  // R19.4 progressive rule cases share an introductory prompt but NOT a cognitive task.
+  // Keep the historical signature of rules:0 to preserve existing exposure history;
+  // distinguish rules:1..5 by canonical case key so they are not collapsed into rules:0.
+  if(item?.cognitiveTask?.kind==='ruleDiscovery' &&
+     /^cognitive-v1:(early|junior|primary|middle|teen):executive:[123]:rules:[1-5]$/.test(item.contentKey||'')) {
+    return domain+":item:rule-discovery:"+item.contentKey;
+  }
   if(item.passageKey)return domain+":item:passage:"+item.passageKey;
   if(item.memoryMaterialKey)return domain+":item:memory:"+item.memoryMaterialKey;
   if(item.photoTask?.kind==='differences')return domain+":item:photo-pair:"+item.photoTask.pairId;
