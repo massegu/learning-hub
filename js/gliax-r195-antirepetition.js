@@ -103,6 +103,19 @@ async function markPresented(item,api){
  await flushPending(api,t.profileId,t.userId);
  return {confirmed:true,requestId:t.requestId};
 }
+async function releaseUnpresented(item,api){
+ const t=item?._r195Tracking;
+ if(!t||!enabled())return {status:'not_managed'};
+ if(!UUID.test(t.requestId)||!UUID.test(t.profileId)||!UUID.test(t.userId))
+  throw Error('R19.5 invalid release identity');
+ // Never release a confirmed or potentially shown card. Durable outbox wins over cleanup.
+ const key=prefix(t.userId,t.profileId)+t.requestId;
+ if(storage().getItem(key)!==null)return {status:'pending_confirmation'};
+ if(api?.user?.id!==t.userId)return {status:'account_changed'};
+ const {data,error}=await api.client.rpc('r195_release',{p_profile:t.profileId,p_request:t.requestId});
+ if(error||!['released','absent','confirmed'].includes(data?.status))throw Error('R19.5 release could not be verified');
+ return data;
+}
 function observeVisible(item,api,element,onError=()=>{}){
  if(!enabled()||!item?._r195Tracking||!element)return ()=>{};
  let disposed=false,started=false;
@@ -117,9 +130,16 @@ function observeVisible(item,api,element,onError=()=>{}){
  root.document?.addEventListener?.('visibilitychange',check);
  if(typeof root.requestAnimationFrame==='function')root.requestAnimationFrame(check);
  else Promise.resolve().then(check);
- return ()=>{disposed=true;root.document?.removeEventListener?.('visibilitychange',check);};
+ return ()=>{
+   disposed=true;
+   root.document?.removeEventListener?.('visibilitychange',check);
+   if(!started)Promise.resolve(releaseUnpresented(item,api)).catch(error=>{
+     // A failed release expires on the server. Never mark an unseen exercise as viewed.
+     console.warn('R19.5 unused reservation release pending expiry',error?.message);
+   });
+ };
 }
-const api={enabled,choose,markPresented,observeVisible,flushPending,record,DOMAIN};
+const api={enabled,choose,markPresented,observeVisible,releaseUnpresented,flushPending,record,DOMAIN};
 root.GliaxR195Antirepetition=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
