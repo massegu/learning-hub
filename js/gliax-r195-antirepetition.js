@@ -48,7 +48,11 @@ async function history(api,profileId,userId){
    .order('created_at',{ascending:false}).range(offset,offset+PAGE-1);
   if(error||api.user?.id!==userId)throw Error('R19.5 history inaccessible');
   rows.push(...(data||[]));
-  if((data||[]).length<PAGE)return rows.map(record).filter(Boolean);
+  if((data||[]).length<PAGE){
+   const decoded=rows.map(record);
+   if(decoded.some(entry=>!entry))throw Error('R19.5 history integrity check failed; refusing silent repetition');
+   return decoded;
+  }
  }
  throw Error('R19.5 history limit reached');
 }
