@@ -38,3 +38,10 @@ test('authenticated session obtains R19.5 item and does not change level',async(
  assert.equal(item.id,'CP01');
  assert.equal(item.level,1);
 });
+
+test('R19.5 disabled uses the legacy selector without a profile context',()=>{
+ const env=fixture();
+ env.GliaxR195Antirepetition.enabled=()=>false;
+ const item=env.GliaxR192Practice.createSession('qa').next('CP','executive','early',1);
+ assert.equal(item.id,'CP01');
+});
