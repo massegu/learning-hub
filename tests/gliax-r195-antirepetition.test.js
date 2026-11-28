@@ -67,6 +67,31 @@ test('pending exposure survives network error, blocks next and retries same UUID
  assert.equal(t.history.length,1);assert.equal(t.mem.size,0);
  await pilot.flushPending(t.api,P,U);assert.equal(t.history.length,1);
 });
+
+test('server-confirmed late collision drains outbox and keeps a local audit warning',async()=>{
+ const t=setup({offline:true}),a=await choose(t.api);
+ await assert.rejects(pilot.markPresented(a.item,t.api),/pending exposure/);
+ t.state.offline=false;
+ const rpc=t.api.client.rpc.bind(t.api.client);
+ t.api.client.rpc=async(fn,args)=>{
+  const reply=await rpc(fn,args);
+  if(fn==='r195_confirm'&&!reply.error)reply.data={...reply.data,conflict:true,
+    collisionKind:'overlapping_reservation',lateConfirmation:true};
+  return reply;
+ };
+ await pilot.flushPending(t.api,P,U);
+ assert.equal(t.history.length,1);
+ assert.equal([...t.mem.keys()].filter(k=>k.startsWith('lh:r195-exposure:v1:')).length,0);
+ const warningKey=[...t.mem.keys()].find(k=>k.startsWith('lh:r195-exposure-conflicts:v1:'));
+ assert.ok(warningKey,'late conflict warning must remain for professional review');
+ const warnings=JSON.parse(t.mem.get(warningKey));
+ assert.equal(warnings.length,1);
+ assert.equal(warnings[0].caseId,a.item.id);
+ assert.equal(warnings[0].collisionKind,'overlapping_reservation');
+ assert.equal(warnings[0].lateConfirmation,true);
+ await pilot.flushPending(t.api,P,U);
+ assert.equal(JSON.parse(t.mem.get(warningKey)).length,1);
+});
 test('does not silently repeat exhausted cases',async()=>{
  const t=setup();await choose(t.api);await choose(t.api);
  assert.equal((await choose(t.api)).reason,'coverage_exhausted');
