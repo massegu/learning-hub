@@ -50,6 +50,14 @@ BEGIN
   IF jsonb_typeof(i) IS DISTINCT FROM 'object' OR i->>'family' IS DISTINCT FROM p_family OR i->>'ageBand' IS DISTINCT FROM p_age OR i->>'level' IS DISTINCT FROM p_level::text THEN RAISE EXCEPTION 'Candidate outside fixed professional controls' USING ERRCODE='22023'; END IF;
   candidate_id:=i->>'caseId';
   IF candidate_id IS NULL OR length(candidate_id) NOT BETWEEN 1 AND 180 OR candidate_id ~ '[[:cntrl:]]' THEN RAISE EXCEPTION 'Invalid case ID' USING ERRCODE='22023'; END IF;
+  -- Verify ID, age, level and content version against a server-owned technical reference inventory.
+  IF NOT EXISTS (
+    SELECT 1 FROM private.r195_reference_catalog c
+    WHERE c.case_id=candidate_id
+      AND c.family=p_family AND c.age_band=p_age AND c.level=p_level
+      AND c.content_version=i->>'contentVersion'
+      AND c.catalog_status='technical_reference'
+  ) THEN CONTINUE; END IF;
   IF EXISTS(SELECT 1 FROM public.content_seen s WHERE s.profile_id=p_profile AND s.domain='gliax:r195' AND s.mechanic_signature::jsonb->>'caseId'=candidate_id) THEN CONTINUE; END IF;
   IF EXISTS(SELECT 1 FROM public.content_seen s WHERE s.profile_id=p_profile AND s.domain='gliax:r195:reserved' AND s.mechanic_signature::jsonb->>'caseId'=candidate_id AND (s.mechanic_signature::jsonb->>'expiresAt')::timestamptz>now()) THEN CONTINUE; END IF;
   t:=now()+interval '10 minutes';
