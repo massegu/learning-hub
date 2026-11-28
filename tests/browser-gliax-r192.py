@@ -21,7 +21,23 @@ def choose_profile(page, age):
 
 
 def open_mode(page, family, item_id=None):
-    page.locator(f'[data-r192-family="{family}"]').press('Enter')
+    target=page.locator(f'[data-r192-family="{family}"]')
+    try:
+        target.wait_for(state='attached',timeout=8000)
+    except Exception:
+        debug=page.evaluate("""() => ({
+          origin:location.origin,
+          config:{staging:LH_CONFIG.staging,r192Practice:LH_CONFIG.r192Practice,
+                  r195AntiRepetition:LH_CONFIG.r195AntiRepetition},
+          localAvailable:GliaxR192Practice.available('executive','primary',2).map(([k])=>k),
+          modalities:document.querySelector('#r192Modalities')?.outerHTML.slice(0,1600),
+          activeArea:document.querySelector('#exerciseTopic')?.textContent,
+          selectedProfile:document.querySelector('#profileSelect')?.value,
+          page:document.querySelector('#exercisePrompt')?.textContent
+        })""")
+        print('R192_DIAGNOSTIC',debug,flush=True)
+        raise
+    target.press('Enter')
     if item_id and current_case(page) != item_id:
         new_round_until(page, '__r4Round.id === ' + repr(item_id))
     item_id = item_id or page.evaluate('__r4Round.id')
