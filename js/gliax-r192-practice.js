@@ -39,7 +39,13 @@
       const seedForRound = root.GliaxR192Selector.presentationSeed(sessionSeed, query, turn);
       const pool = candidates({...query, seed: seedForRound, includeEditorial:true});
       const r195 = root.GliaxR195Antirepetition;
-      const selected = r195?.enabled() && !context.sessionOnly && context.profileId && context.userId
+      const r195Active = r195?.enabled() === true && !context.sessionOnly;
+      // Never silently fall back to the legacy selector when R19.5 is enabled
+      // but the authenticated professional/profile context is unavailable.
+      if (r195Active && (!context.api || !context.profileId || !context.userId)) {
+        throw new Error('R19.5 requiere un profesional y un perfil autenticados.');
+      }
+      const selected = r195Active
         ? r195.choose({api:context.api,profileId:context.profileId,userId:context.userId,
             query,pool,seed:seedForRound})
         : selector.next(query, pool, adaptiveWeight);
