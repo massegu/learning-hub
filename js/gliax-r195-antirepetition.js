@@ -20,6 +20,17 @@ function record(row){
    collisionKind:x.collisionKind||null,lateConfirmation:x.lateConfirmation===true}:null;
  }catch{return null;}
 }
+function clearProfileData(userId,profileId){
+ if(!UUID.test(userId)||!UUID.test(profileId))throw Error('R19.5 invalid erasure identity');
+ const store=storage(),pre=prefix(userId,profileId),conflicts='lh:r195-exposure-conflicts:v1:'+userId+':'+profileId;
+ const keys=[];
+ for(let i=0;i<store.length;i++){
+  const key=store.key(i);
+  if(key?.startsWith(pre)||key===conflicts)keys.push(key);
+ }
+ for(const key of keys)store.removeItem(key);
+ return {cleared:keys.length};
+}
 function pending(userId,profileId){
  const store=storage(),found=[],pre=prefix(userId,profileId);
  for(let i=0;i<store.length;i++){
@@ -148,7 +159,7 @@ async function collisionHistory(api,profileId,userId){
    .filter(entry=>entry.collisionKind)
    .map(entry=>({caseId:entry.caseId,collisionKind:entry.collisionKind,lateConfirmation:entry.lateConfirmation}));
 }
-const api={enabled,choose,markPresented,observeVisible,releaseUnpresented,flushPending,collisionHistory,record,DOMAIN};
+const api={enabled,choose,markPresented,observeVisible,releaseUnpresented,flushPending,collisionHistory,clearProfileData,record,DOMAIN};
 root.GliaxR195Antirepetition=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
