@@ -11,19 +11,42 @@ CREATE OR REPLACE FUNCTION public.r195_confirm(p_profile uuid, p_request uuid)
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-DECLARE u uuid:=auth.uid();e public.content_seen%ROWTYPE;m jsonb;candidate_id text;
+DECLARE
+ u uuid:=auth.uid();e public.content_seen%ROWTYPE;m jsonb;
+ candidate_id text; collision text := null; is_late boolean := false;
 BEGIN
- IF u IS NULL OR p_profile IS NULL OR p_request IS NULL OR NOT EXISTS(SELECT 1 FROM public.learner_profiles p WHERE p.id=p_profile AND p.account_id=u) THEN RAISE EXCEPTION 'R195 owner denied' USING ERRCODE='42501'; END IF;
+ IF u IS NULL OR p_profile IS NULL OR p_request IS NULL
+ OR NOT EXISTS(SELECT 1 FROM public.learner_profiles p WHERE p.id=p_profile AND p.account_id=u)
+ THEN RAISE EXCEPTION 'R195 owner denied' USING ERRCODE='42501'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_profile::text,195));
- SELECT * INTO e FROM public.content_seen WHERE profile_id=p_profile AND user_id=u AND item_signature=p_request::text AND domain IN ('gliax:r195','gliax:r195:reserved') ORDER BY id DESC LIMIT 1 FOR UPDATE;
+ SELECT * INTO e FROM public.content_seen
+ WHERE profile_id=p_profile AND user_id=u
+ AND item_signature=p_request::text AND domain IN('gliax:r195','gliax:r195:reserved')
+ ORDER BY id DESC LIMIT 1 FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Reservation not found' USING ERRCODE='22023'; END IF;
- m:=e.mechanic_signature::jsonb;candidate_id:=m->>'caseId';
- IF e.domain='gliax:r195' THEN RETURN jsonb_build_object('status','confirmed','requestId',p_request,'caseId',candidate_id,'idempotent',true); END IF;
- IF EXISTS(SELECT 1 FROM public.content_seen s WHERE s.profile_id=p_profile AND s.domain='gliax:r195' AND s.id<>e.id AND s.mechanic_signature::jsonb->>'caseId'=candidate_id)
- OR EXISTS(SELECT 1 FROM public.content_seen s WHERE s.profile_id=p_profile AND s.domain='gliax:r195:reserved' AND s.id<>e.id AND s.mechanic_signature::jsonb->>'caseId'=candidate_id AND (s.mechanic_signature::jsonb->>'expiresAt')::timestamptz>now())
- THEN RAISE EXCEPTION 'Stale reservation conflict' USING ERRCODE='23505'; END IF;
- UPDATE public.content_seen SET domain='gliax:r195',created_at=clock_timestamp(),mechanic_signature=(m-'expiresAt')::text WHERE id=e.id;
- RETURN jsonb_build_object('status','confirmed','requestId',p_request,'caseId',candidate_id,'idempotent',false);
+ m:=e.mechanic_signature::jsonb; candidate_id:=m->>'caseId';
+ IF e.domain='gliax:r195' THEN
+  RETURN jsonb_build_object('status','confirmed','requestId',p_request,'caseId',candidate_id,
+     'idempotent',true,'conflict',m ? 'collisionKind','lateConfirmation',coalesce((m->>'lateConfirmation')::boolean,false));
+ END IF;
+ IF candidate_id IS NULL THEN RAISE EXCEPTION 'Malformed reservation' USING ERRCODE='22023'; END IF;
+ is_late:=coalesce((m->>'expiresAt')::timestamptz < now(),false);
+ IF EXISTS(SELECT 1 FROM public.content_seen s
+           WHERE s.profile_id=p_profile AND s.id<>e.id AND s.domain='gliax:r195'
+           AND s.mechanic_signature::jsonb->>'caseId'=candidate_id)
+ THEN collision:='already_confirmed';
+ ELSIF EXISTS(SELECT 1 FROM public.content_seen s
+           WHERE s.profile_id=p_profile AND s.id<>e.id AND s.domain='gliax:r195:reserved'
+           AND s.mechanic_signature::jsonb->>'caseId'=candidate_id
+           AND (s.mechanic_signature::jsonb->>'expiresAt')::timestamptz > now())
+ THEN collision:='overlapping_reservation';
+ END IF;
+ m := (m-'expiresAt') || jsonb_build_object(
+   'lateConfirmation',is_late,'confirmedAt',to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'));
+ IF collision IS NOT NULL THEN m:=m||jsonb_build_object('collisionKind',collision); END IF;
+ UPDATE public.content_seen SET domain='gliax:r195',created_at=clock_timestamp(),mechanic_signature=m::text WHERE id=e.id;
+ RETURN jsonb_build_object('status','confirmed','requestId',p_request,'caseId',candidate_id,
+   'idempotent',false,'conflict',collision IS NOT NULL,'collisionKind',collision,'lateConfirmation',is_late);
 END $function$;
 
 CREATE OR REPLACE FUNCTION public.r195_reserve(p_profile uuid, p_request uuid, p_candidates jsonb, p_family text, p_age text, p_level integer)
