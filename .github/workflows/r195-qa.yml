@@ -1,0 +1,67 @@
+name: GLIAX R19.5 QA aislado
+on:
+  push:
+    branches:
+      - integration/gliax-r195-concurrency-20261128
+    paths:
+      - '.github/workflows/r195-qa.yml'
+      - 'js/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gliax-r195-isolated-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    name: Frontend regression / no deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Node regression (all test suites)
+        run: npm test
+      - name: Python regression (all unittest suites)
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Browser - historical family and levels
+        run: python tests/browser-gliax-r192.py
+      - name: Browser - real frontend / synthetic longitudinal Auth
+        run: python tests/browser-gliax-r193-longitudinal.py
+      - name: Browser - profile switch and exercise UX
+        run: python tests/browser-session-layout.py
+      - name: Browser - auth and account interface
+        run: python tests/browser-auth-account.py
+      - name: Browser - GDPR export / delete / independent mode
+        run: python tests/browser-privacy.py
+      - name: Browser - full cognitive family navigation
+        run: python tests/browser-cognitive-families.py
+      - name: Verify flag remains off in checked-out source
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const html=fs.readFileSync('index.html','utf8');
+          const js=fs.readFileSync('js/gliax-r195-antirepetition.js','utf8');
+          const config=fs.readFileSync('js/config.js','utf8');
+          if(!html.includes('js/gliax-r195-antirepetition.js')) throw Error('R19.5 not loaded');
+          if(!js.includes('r195AntiRepetition===true')) throw Error('R19.5 opt-in guard not present');
+          if(/r195AntiRepetition\s*:\s*true/.test(config)) throw Error('R19.5 enabled in source');
+          console.log('PASS: R19.5 remains opt-in and disabled in source');
+          NODE
