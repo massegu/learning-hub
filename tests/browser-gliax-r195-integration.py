@@ -114,6 +114,9 @@ window.__r195QA.mount=(item)=>{
  window.__r195QA.item=item;
  return item.id;
 };
+// Return a non-callable value: Playwright automatically invokes a returned JS function
+// if it is the final evaluated expression, which previously mounted a null item.
+true;
 """
 def intercept(route):
     req=route.request
