@@ -472,11 +472,11 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE', '/usr/bin/chromium'), args=['--no-sandbox'])
             page = browser.new_page(viewport={'width': 1440, 'height': 1000})
-            page.add_init_script("""() => {
+            page.add_init_script("""
               window.__r192PageErrors=[];
               window.addEventListener('error', event => __r192PageErrors.push(String(event.message)));
               window.addEventListener('unhandledrejection', event => __r192PageErrors.push(String(event.reason)));
-            }""")
+            """)
             errors = []
             unexpected_service_requests = []
             page.on('pageerror', lambda error: errors.append(str(error)))
