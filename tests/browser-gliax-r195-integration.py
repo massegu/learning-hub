@@ -68,6 +68,7 @@ BASE=f'http://127.0.0.1:{server.server_port}'
 SETUP=r"""
 window.__r195QA={};
 window.__r195QA.setup=(userId,profileId)=>{
+ window.__r195QA.confirmed=0;
  const api={user:{id:userId},createAttemptId:()=>crypto.randomUUID(),
   client:{
    from(table){
@@ -179,6 +180,23 @@ try:
         print('PASS: different profile can use same case; age and level remain professional-selected')
         p1.evaluate("()=>__r195QA.stop()")
         p2.evaluate("()=>__r195QA.stop()")
+        # A shown exercise remains in the durable outbox after a lost response.
+        pending_id=p1.evaluate("async()=>{window.__r195QA.pendingItem=await __r195QA.select();return __r195QA.pendingItem.id}")
+        assert pending_id not in (r1,r2),(pending_id,r1,r2)
+        service.offline=True
+        p1.evaluate("()=>__r195QA.mount(__r195QA.pendingItem)")
+        p1.wait_for_function("localStorage.length>=1")
+        assert len([x for x in service.history if x['profile']==P1])==2
+        service.offline=False
+        # Simulate closing and reopening the browser page with same profile.
+        p1.reload(wait_until='networkidle')
+        p1.wait_for_selector('#profileSelect',state='attached')
+        p1.evaluate(SETUP)
+        p1.evaluate("([u,p])=>__r195QA.setup(u,p)",[USER,P1])
+        p1.evaluate("async()=>{await GliaxR195Antirepetition.flushPending(__r195QA.api,__r195QA.profileId,__r195QA.userId)}")
+        assert len([x for x in service.history if x['profile']==P1])==3
+        assert p1.evaluate("localStorage.length")==0
+        print('PASS: offline shown case survives reload and is confirmed on reconnection with its original ID')
         assert not e1 and not e2,{'page1':e1,'page2':e2}
         browser.close()
     print('PASS: full frontend scripts + actual practice mount in Chromium, simulated Auth/RPC boundary')
