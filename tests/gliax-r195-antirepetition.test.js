@@ -27,6 +27,12 @@ function setup({offline=false}={}){
     if(chosen)reservations.set(args.p_request,data);
     return {data};
    }
+   if(fn==='r195_release'){
+    const existing=reservations.get(args.p_request);
+    if(!existing)return {data:{status:'absent'}};
+    if(history.some(x=>x.item_signature===args.p_request))return {data:{status:'confirmed'}};
+    reservations.delete(args.p_request);return {data:{status:'released'}};
+   }
    assert.equal(fn,'r195_confirm');
    if(state.offline)return {error:{code:'NETWORK'}};
    const row=reservations.get(args.p_request);
@@ -67,4 +73,33 @@ test('does not silently repeat exhausted cases',async()=>{
 });
 test('invalid levels are rejected rather than promoted',async()=>{
  const t=setup();await assert.rejects(choose(t.api,{...q,level:4}),/invalid query/);
+});
+
+test('unshown reservation can be released and reselected for the same profile',async()=>{
+ const t=setup(),first=await choose(t.api);
+ assert.equal(t.reservations.size,1);
+ const result=await pilot.releaseUnpresented(first.item,t.api);
+ assert.equal(result.status,'released');
+ assert.equal(t.reservations.size,0);
+ const second=await choose(t.api);
+ assert.equal(second.item.id,first.item.id);
+ assert.equal(t.history.length,0);
+});
+test('release cannot delete a confirmed exposure',async()=>{
+ const t=setup(),first=await choose(t.api);
+ await pilot.markPresented(first.item,t.api);
+ assert.equal((await pilot.releaseUnpresented(first.item,t.api)).status,'confirmed');
+ assert.equal(t.history.length,1);
+});
+test('release refuses to discard pending exposure when disconnected',async()=>{
+ const t=setup({offline:true}),first=await choose(t.api);
+ await assert.rejects(pilot.markPresented(first.item,t.api),/pending exposure/);
+ assert.equal((await pilot.releaseUnpresented(first.item,t.api)).status,'pending_confirmation');
+ assert.equal(t.mem.size,1);assert.equal(t.reservations.size,1);
+});
+test('different account cannot release a reserved case',async()=>{
+ const t=setup(),first=await choose(t.api);
+ t.api.user={id:'99999999-9999-4999-8999-999999999999'};
+ assert.equal((await pilot.releaseUnpresented(first.item,t.api)).status,'account_changed');
+ assert.equal(t.reservations.size,1);
 });
