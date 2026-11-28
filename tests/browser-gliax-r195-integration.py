@@ -81,8 +81,10 @@ window.__r195QA.setup=(userId,profileId)=>{
     }
     throw Error('Unexpected table '+table);
    },
-   async rpc(name,args){return await (await fetch('/__r195_rpc',{method:'POST',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})})).json();}
+   async rpc(name,args){const reply=await (await fetch('/__r195_rpc',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})})).json();
+    if(name==='r195_confirm'&&reply?.data?.status==='confirmed')window.__r195QA.confirmed=(window.__r195QA.confirmed||0)+1;
+    return reply;}
   }};
  window.LearningAPI=api;
  const session=GliaxR192Practice.createSession('R195-browser-fixture', {api,profileId,userId});
@@ -163,11 +165,11 @@ try:
         p2.evaluate("([u,p])=>__r195QA.setup(u,p)",[USER,P1])
         r1=p1.evaluate("async()=>{const item=await __r195QA.select();return __r195QA.mount(item)}")
         p1.wait_for_function("document.querySelector('#r195-prompt').getClientRects().length>0")
-        p1.wait_for_function("localStorage.length===0")
+        p1.wait_for_function("__r195QA.confirmed>=1 && localStorage.length===0")
         assert any(x['profile']==P1 and x['caseId']==r1 for x in service.history)
         r2=p2.evaluate("async()=>{const item=await __r195QA.select();return __r195QA.mount(item)}")
         assert r1!=r2,(r1,r2)
-        p2.wait_for_function("localStorage.length===0")
+        p2.wait_for_function("__r195QA.confirmed>=1 && localStorage.length===0")
         assert len([x for x in service.history if x['profile']==P1])==2
         print('PASS: actual practice UI and independent tabs never duplicate reserved cases within profile')
         p2.evaluate("([u,p])=>__r195QA.setup(u,p)",[CHILD,P2])
