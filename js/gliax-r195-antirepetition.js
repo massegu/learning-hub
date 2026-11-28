@@ -36,7 +36,20 @@ async function flushPending(api,profileId,userId){
   const {data,error}=await api.client.rpc('r195_confirm',{p_profile:profileId,p_request:entry.value.requestId});
   if(error||data?.status!=='confirmed'||data?.caseId!==entry.value.caseId)
    throw Error('R19.5 pending exposure not confirmed; selection blocked');
+  // Preserve the server's collision information without retaining a stale outbox entry.
   storage().removeItem(entry.key);
+  if(data.conflict===true){
+    const warningsKey='lh:r195-exposure-conflicts:v1:'+userId+':'+profileId;
+    const saved=storage().getItem(warningsKey);
+    let warnings=[];
+    try{warnings=saved?JSON.parse(saved):[];}catch{warnings=[];}
+    if(!Array.isArray(warnings))warnings=[];
+    if(!warnings.some(x=>x.requestId===entry.value.requestId)){
+      warnings.push({requestId:entry.value.requestId,caseId:entry.value.caseId,
+        collisionKind:data.collisionKind||'unspecified',lateConfirmation:data.lateConfirmation===true});
+      storage().setItem(warningsKey,JSON.stringify(warnings.slice(-100)));
+    }
+  }
  }
  return true;
 }
