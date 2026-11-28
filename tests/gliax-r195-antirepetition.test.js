@@ -131,3 +131,26 @@ test('different account cannot release a reserved case',async()=>{
  assert.equal((await pilot.releaseUnpresented(first.item,t.api)).status,'account_changed');
  assert.equal(t.reservations.size,1);
 });
+
+test('GDPR erasure removes only outbox keys for the deleted owner and profile',()=>{
+ const t=setup();
+ const otherProfile='66666666-6666-4666-8666-666666666666';
+ const otherUser='77777777-7777-4777-8777-777777777777';
+ const ownKey='lh:r195-exposure:v1:'+U+':'+P+':'+ids[0];
+ const otherProfileKey='lh:r195-exposure:v1:'+U+':'+otherProfile+':'+ids[1];
+ const otherUserKey='lh:r195-exposure:v1:'+otherUser+':'+P+':'+ids[2];
+ t.mem.set(ownKey,'pending');
+ t.mem.set(otherProfileKey,'keep');
+ t.mem.set(otherUserKey,'keep');
+ t.mem.set('lh:r195-exposure-conflicts:v1:'+U+':'+P,'legacy');
+ const result=pilot.clearProfileData(U,P);
+ assert.equal(result.cleared,2);
+ assert.equal(t.mem.has(ownKey),false);
+ assert.equal(t.mem.has(otherProfileKey),true);
+ assert.equal(t.mem.has(otherUserKey),true);
+ assert.equal(t.mem.size,2);
+});
+test('GDPR erasure refuses invalid profile identifiers',()=>{
+ setup();
+ assert.throws(()=>pilot.clearProfileData(U,'not-a-uuid'),/invalid erasure identity/);
+});
