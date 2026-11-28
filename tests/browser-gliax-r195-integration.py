@@ -69,7 +69,7 @@ SETUP=r"""
 window.__r195QA={};
 window.__r195QA.setup=(userId,profileId)=>{
  window.__r195QA.confirmed=0;
- const api={user:{id:userId},createAttemptId:()=>crypto.randomUUID(),
+ const api={...window.LearningAPI,user:{id:userId},createAttemptId:()=>crypto.randomUUID(),
   client:{
    from(table){
     if(table==='learner_profiles')return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{id:profileId},error:null})})})};
