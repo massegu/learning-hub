@@ -134,7 +134,7 @@
   };
   API.createProfile=async(name,age_band,initial_level=1,locale='es_intl')=>{name=String(name||'').trim().toUpperCase();if(!window.PrivacyControls.isCode(name))throw new Error('Introduce un código de 2 a 24 caracteres (letras, números, guion o guion bajo), sin datos personales.');const younger=['early','junior'].includes(age_band);const storedBand=younger?'primary':age_band;const progress={initialLevel:Number(initial_level)||1,...(younger?{ageRoute:age_band}:{})};const {data,error}=await client.from('learner_profiles').insert({account_id:API.user.id,name,age_band:storedBand,locale,progress}).select('id,name,age_band,locale,progress,created_at').single();if(error){if(isDuplicateProfileCode(error))throw new Error(duplicateProfileCodeMessage);throw error;}return data};
   API.updateProfileLocale=async(id,locale)=>{const {data,error}=await client.from('learner_profiles').update({locale}).eq('id',id).select('id,name,age_band,locale,progress,created_at').single();if(error)throw error;return data};
-  API.deleteProfile=async(id)=>{const result=await API.privacy('delete',id);API.clearPendingResults(id);return result;};
+  API.deleteProfile=async(id)=>{const owner=API.user?.id;const result=await API.privacy('delete',id);API.clearPendingResults(id);if(result?.deleted===true&&owner){window.GliaxR195Antirepetition?.clearProfileData(owner,id);}return result;};
   API.saveProgress=(id,progress)=>{
     if(API.isIndependent(id)||progress?._sessionOnly)return Promise.resolve(false);
     // Capture the exact state at invocation time; the caller may mutate it while queued.
