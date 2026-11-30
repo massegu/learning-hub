@@ -64,7 +64,10 @@
   function grade(item,response){
     const observed=trials(item);
     if(!response||!observed.every(event=>Object.hasOwn(response,event.id)))return outcome('pending_review');
-    const missed=observed.filter(event=>(response[event.id]??'W')!==event.expected);
+    const missed=observed.filter(event=>{
+      const answer=response[event.id]??'W';
+      return (answer==='wait'?'W':answer)!==event.expected;
+    });
     const first=missed[0];
     const feedback=first?'Para '+first.label+', con la regla vigente correspondía '+action(first.expected)+'.':
       'Aplicaste las dos reglas. La señal de cambio quedó fuera del recuento.';
