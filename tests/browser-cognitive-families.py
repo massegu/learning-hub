@@ -1,7 +1,7 @@
 """Authenticated browser coverage for the six active cognitive families, persistence and print."""
 import importlib.util,threading,os,tempfile,zipfile
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from browser_support import workspace,ROOT, area, training_areas, wait_for_area
 spec=importlib.util.spec_from_file_location('review',ROOT/'tools/review-preview.py');review=importlib.util.module_from_spec(spec);spec.loader.exec_module(review)
 server=review.ReviewServer(('127.0.0.1',0),review.prepare());threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -41,14 +41,9 @@ try:
       # The mount hook is authoritative; verify visible hypotheses correspond
       # exactly to the mounted cognitive item before interacting.
       expected_labels=[h['label'] for h in task['hypotheses']]
-      # Fail with observable DOM/mount evidence rather than a 30-second timeout.
-      # This catches a stale render, mismatched labels and a JavaScript exception.
+      # Assert directly on the DOM; installed virtual clocks can stall JS polling.
       try:
-       page.wait_for_function("""labels => {
-         const buttons=[...document.querySelectorAll('#exerciseOptions .r194-rule-options button')];
-         return buttons.length===labels.length &&
-           buttons.every((button,index)=>button.textContent===labels[index]);
-       }""",arg=expected_labels,timeout=5000,polling=100)
+       expect(page.locator('#exerciseOptions .r194-rule-options button')).to_have_text(expected_labels,timeout=5000)
       except Exception as error:
        diagnostic=page.evaluate("""() => ({
          mounted:{id:window.__mountedCognitive?.id,
