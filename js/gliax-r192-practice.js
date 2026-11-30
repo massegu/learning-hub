@@ -409,13 +409,15 @@
             let seconds=Math.ceil(durationMs/1000);
             const remaining=node('span',seconds+' s','r194-response-timer-count');
             remaining.setAttribute('aria-label','Tiempo de espera restante');
-            timing.append(remaining);
+            // Keep the numeric countdown outside the clipped progress-bar track.
+            card.append(timing,remaining);
             countdownTimer=setInterval(()=>{
               seconds=Math.max(0,seconds-1);
               remaining.textContent=seconds+' s';
             },1000);
+          } else {
+            card.append(timing);
           }
-          card.append(timing);
         }
         for(const action of actions)controls.append(button(action==='act'?'Responder':action,()=>respond(action),'primary-btn'));
         started=true;
