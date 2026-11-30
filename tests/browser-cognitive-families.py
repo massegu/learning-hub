@@ -12,7 +12,7 @@ try:
   # A virtual clock freezes requestAnimationFrame until explicitly advanced.
   # All wait_for_function checks below must therefore poll by time, not RAF.
   page.goto(f'http://127.0.0.1:{server.server_port}',wait_until='networkidle');page.wait_for_selector('#profileSelect',state='attached');page.clock.install()
-  page.evaluate('''()=>{window.__saves=0;window.__savedResults=[];window.__current=null;window.__mountedCognitive=null;window.__mountRevision=0;const save=LearningAPI.saveResult;LearningAPI.saveResult=(id,row)=>{if(row.itemId?.startsWith('cognitive-v')){window.__saves++;window.__savedResults.push(structuredClone(row));}return save(id,row);};const request=LearningAPI.requestContent;LearningAPI.requestContent=async body=>{const response=await request(body);window.__current=response.items?.[0];window.__lastPayload=body;return response;};const mount=CognitiveRenderer.mount;CognitiveRenderer.mount=(item,ui)=>{const stop=mount(item,ui);window.__mountedCognitive=item;window.__mountRevision++;return stop;};}''')
+  page.evaluate('''()=>{window.__saves=0;window.__savedResults=[];window.__current=null;window.__mountedCognitive=null;window.__mountRevision=0;window.__requestRevision=0;const save=LearningAPI.saveResult;LearningAPI.saveResult=(id,row)=>{if(row.itemId?.startsWith('cognitive-v')){window.__saves++;window.__savedResults.push(structuredClone(row));}return save(id,row);};const request=LearningAPI.requestContent;LearningAPI.requestContent=async body=>{window.__requestRevision++;const response=await request(body);window.__current=response.items?.[0];window.__lastPayload=body;return response;};const mount=CognitiveRenderer.mount;CognitiveRenderer.mount=(item,ui)=>{const stop=mount(item,ui);window.__mountedCognitive=item;window.__mountRevision++;return stop;};}''')
   def open_level_options():
    options=page.locator('#activityOptions')
    if not options.evaluate('(element)=>element.open'):options.locator('summary').click()
@@ -24,7 +24,14 @@ try:
     for kind in ['rules','words','deduction','change','information','contradiction']:
      family_domain=({'middle':'middleLanguage','teen':'teenLanguage'}.get(age,'language') if kind=='words' else 'attention' if kind=='contradiction' else 'executive')
      area(page, family_domain).click()
-     open_level_options();page.locator('#exerciseLevelSelect').select_option(str(level))
+     open_level_options()
+     # Level changes await persist() before starting their exercise request.
+     # Do not click a family while that delayed handler can still start a
+     # competing load after the family request.
+     request_before_level=page.evaluate('__requestRevision')
+     page.locator('#exerciseLevelSelect').select_option(str(level))
+     page.wait_for_function('(baseline)=>window.__requestRevision>baseline',
+       arg=request_before_level,polling=100,timeout=10000)
      baseline=page.evaluate('__mountRevision')
      if kind=='words':page.locator('#wordFitMode').click()
      else:page.locator(f'#cognitiveFamilyModes [data-cognitive-family="{kind}"]').click()
