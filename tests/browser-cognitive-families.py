@@ -39,11 +39,28 @@ try:
       # The mount hook is authoritative; verify visible hypotheses correspond
       # exactly to the mounted cognitive item before interacting.
       expected_labels=[h['label'] for h in task['hypotheses']]
-      page.wait_for_function("""labels => {
-        const buttons=[...document.querySelectorAll('#exerciseOptions .r194-rule-options button')];
-        return buttons.length===labels.length &&
-          buttons.every((button,index)=>button.textContent===labels[index]);
-      }""",arg=expected_labels)
+      # Fail with observable DOM/mount evidence rather than a 30-second timeout.
+      # This catches a stale render, mismatched labels and a JavaScript exception.
+      try:
+       page.wait_for_function("""labels => {
+         const buttons=[...document.querySelectorAll('#exerciseOptions .r194-rule-options button')];
+         return buttons.length===labels.length &&
+           buttons.every((button,index)=>button.textContent===labels[index]);
+       }""",arg=expected_labels,timeout=5000)
+      except Exception as error:
+       diagnostic=page.evaluate("""() => ({
+         mounted:{id:window.__mountedCognitive?.id,
+           kind:window.__mountedCognitive?.cognitiveTask?.kind,
+           level:window.__mountedCognitive?.level,
+           hypothesisLabels:window.__mountedCognitive?.cognitiveTask?.hypotheses?.map(h=>h.label)},
+         request:{id:window.__current?.id,kind:window.__current?.cognitiveTask?.kind},
+         revision:window.__mountRevision,
+         renderedOptions:[...document.querySelectorAll('#exerciseOptions .r194-rule-options button')].map(b=>b.textContent),
+         optionMarkup:document.querySelector('#exerciseOptions')?.innerHTML.slice(0,2000),
+         prompt:document.querySelector('#exercisePrompt')?.textContent,
+         pageErrors:window.__r192PageErrors||[]
+       })""")
+       raise AssertionError(f'R19.4 rule rendering mismatch: age={age} level={level} '+str(diagnostic)) from error
       assert page.locator('.r194-rule-group').count()==2
       assert page.locator('#printCognitive').count()==0
      else:
