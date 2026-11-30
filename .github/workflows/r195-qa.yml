@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - integration/gliax-r195-concurrency-20261128
+      - fix/gliax-r195-ar-wait-cue-20261130
     paths:
       - '.github/workflows/r195-qa.yml'
       - 'js/**'

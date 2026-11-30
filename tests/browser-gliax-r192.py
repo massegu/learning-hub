@@ -273,10 +273,10 @@ def rules(page):
               kind:e.type,label:e.label,answer:byId.get(e.id)?.expected
             }));
           }
+          const byId=new Map(GliaxR192AR.evaluateRuleTrials(item)
+            .filter(e=>!e.changeEvent).map(e=>[e.id,e.expectedAction]));
           return item.presentation.events.map(e=>({
-            kind:e.type,label:e.label,
-            answer:e.type==='signal'?null:
-              (item.answerModel.rule.maps[e.phase]?.[e.stimulus?.form]||'wait')
+            kind:e.type,label:e.label,answer:e.type==='signal'?null:byId.get(e.id)
           }));
         }""")
         duration=4000 # Level 2 AR: time window (R19.4).
@@ -289,6 +289,11 @@ def rules(page):
                 if index<len(events)-1: page.clock.run_for(550)
                 continue
             expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','trial')
+            timer=page.locator('.r194-response-timer')
+            if answer in ('wait','W'):
+                expect(timer).to_have_count(1)
+            else:
+                expect(timer).to_have_count(0)
             if answer not in ('wait','W',None):
                 name='Responder' if answer=='act' else answer
                 page.get_by_role('button',name=name,exact=True).press('Enter')
@@ -312,6 +317,35 @@ def rules(page):
     assert current_case(page) != second
     assert page.evaluate('__r4Selections') == before['n'] + 2
     assert_width(page)
+
+    # Editorial route: 'W' is the same no-go response as the UI's 'wait'.
+    # It also exercises a composite rule change instead of a historical map only.
+    open_mode(page, 'AR', 'AR193-B8-08')
+    solve()
+
+    # Level 1: the visual aid is only shown on no-go trials and counts seconds.
+    set_level(page, 1)
+    open_mode(page, 'AR', 'AR07')
+    trial_answers=page.evaluate("""() => GliaxR192AR.evaluateRuleTrials(__r4Round)
+      .filter(e=>!e.changeEvent).map(e=>e.expectedAction)""")
+    assert 'wait' in trial_answers and any(answer != 'wait' for answer in trial_answers)
+    for index,answer in enumerate(trial_answers):
+        expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','trial')
+        timer=page.locator('.r194-response-timer')
+        countdown=page.locator('.r194-response-timer-count')
+        if answer == 'wait':
+            expect(timer).to_have_count(1)
+            expect(countdown).to_have_text('5 s')
+            page.clock.run_for(1000)
+            expect(countdown).to_have_text('4 s')
+            page.clock.run_for(3500 + (550 if index<len(trial_answers)-1 else 50))
+        else:
+            expect(timer).to_have_count(0)
+            expect(countdown).to_have_count(0)
+            name='Responder' if answer=='act' else answer
+            page.get_by_role('button',name=name,exact=True).press('Enter')
+            if index<len(trial_answers)-1: page.clock.run_for(550)
+    expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status','correct')
 
 
 def executive(page):
