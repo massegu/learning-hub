@@ -319,7 +319,18 @@
 
   function renderRuleAction(item, {visual, area}, finish) {
     const {events} = item.presentation;
-    const {rule, measuresWithholding} = item.answerModel;
+    const {rule} = item.answerModel;
+    const graded = item.routingEditorial
+      ? root.GliaxR193EditorialRouting.trials(item)
+      : item.rulesEditorial
+        ? root.GliaxR193EditorialRules.evaluate(item)
+        : root.GliaxR192AR.evaluateRuleTrials(item).filter(trial => !trial.changeEvent)
+          .map(trial => ({id: trial.id, expected: trial.expectedAction}));
+    const expectedById = new Map(graded.map(trial =>
+      [trial.id, trial.expected === 'W' ? 'wait' : trial.expected]));
+    if (events.some(event => event.type === 'trial' && !expectedById.has(event.id))) {
+      throw Error('AR rule evaluation missing trial');
+    }
     const actions = [...new Set(Object.values(rule.maps).flatMap(map => Object.values(map)))].filter(action => action !== 'wait');
     const responses = Object.create(null);
     const card = node('div', '', 'r192-rule-card');
@@ -327,9 +338,13 @@
     const guidance=node('p','Cada tarjeta tiene un tiempo de respuesta. Pulsa solo cuando corresponda; si debes esperar, no pulses.','r192-rule-guidance');
     visual.append(guidance,card);
     area.append(controls);
-    let index = 0, clock = null, transition = null, stopped = false, started=false;
+    let index = 0, clock = null, transition = null, countdownTimer = null, stopped = false, started=false;
     const durationMs = item.level === 1 ? 4500 : item.level === 2 ? 4000 : 3500;
-    function clearClock(){if(clock!==null){clearTimeout(clock);clock=null;}if(transition!==null){clearTimeout(transition);transition=null;}}
+    function clearClock(){
+      if(clock!==null){clearTimeout(clock);clock=null;}
+      if(transition!==null){clearTimeout(transition);transition=null;}
+      if(countdownTimer!==null){clearInterval(countdownTimer);countdownTimer=null;}
+    }
     function cancel(){stopped=true;clearClock();document.removeEventListener('keydown',onKey);}
     function advance() {
       if(stopped)return;
@@ -383,11 +398,25 @@
           card.append(picture);
         }
         card.append(label);
-        const timing=node('div',undefined,'r194-response-timer');
-        const fill=node('span',undefined,'r194-response-timer-fill');
-        fill.style.animationDuration=durationMs+'ms';
-        timing.append(fill);timing.setAttribute('aria-hidden','true');
-        card.append(timing);
+        // The wait indicator is intentional scaffolding: show it only for no-go trials.
+        // Never infer the answer from form/color alone; rule reversals and exceptions matter.
+        if (expectedById.get(event.id) === 'wait') {
+          const timing=node('div',undefined,'r194-response-timer');
+          const fill=node('span',undefined,'r194-response-timer-fill');
+          fill.style.animationDuration=durationMs+'ms';
+          timing.append(fill);
+          if (item.level === 1) {
+            let seconds=Math.ceil(durationMs/1000);
+            const remaining=node('span',seconds+' s','r194-response-timer-count');
+            remaining.setAttribute('aria-label','Tiempo de espera restante');
+            timing.append(remaining);
+            countdownTimer=setInterval(()=>{
+              seconds=Math.max(0,seconds-1);
+              remaining.textContent=seconds+' s';
+            },1000);
+          }
+          card.append(timing);
+        }
         for(const action of actions)controls.append(button(action==='act'?'Responder':action,()=>respond(action),'primary-btn'));
         started=true;
         clock=setTimeout(()=>respond('wait'),durationMs);
