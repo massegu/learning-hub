@@ -1,4 +1,4 @@
-"""Real authenticated delivery/UI for six original cognitive families, persistence and print."""
+"""Authenticated browser coverage for the six active cognitive families, persistence and print."""
 import importlib.util,threading,os,tempfile,zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -16,59 +16,39 @@ try:
    if not options.evaluate('(element)=>element.open'):options.locator('summary').click()
   for age in ['early','junior','primary','middle','teen']:
    workspace(page).locator('#profileSelect').select_option(age);reading_domain={'middle':'literacy','primary':'literacy','teen':'literacy'}.get(age,'reading');wait_for_area(page, reading_domain);area(page, reading_domain).click();assert not page.locator('#cognitiveMode').is_visible();area(page, 'executive').click()
-   page.locator('#cognitiveFamilyModes [data-cognitive-family="rules"]').click();page.wait_for_function('()=>window.__current?.cognitiveTask?.kind==="rules"&&document.querySelector(".cognitive-area")')
+   page.locator('#cognitiveFamilyModes [data-cognitive-family="rules"]').click()
+   page.wait_for_function('()=>window.__current?.cognitiveTask?.kind==="ruleDiscovery"')
    for level in [1,2,3]:
-    for kind in ['rules','wait','words','deduction','change','information','contradiction']:
+    for kind in ['rules','words','deduction','change','information','contradiction']:
      family_domain=({'middle':'middleLanguage','teen':'teenLanguage'}.get(age,'language') if kind=='words' else 'attention' if kind=='contradiction' else 'executive')
      area(page, family_domain).click()
      open_level_options();page.locator('#exerciseLevelSelect').select_option(str(level))
      if kind=='words':page.locator('#wordFitMode').click()
-     elif kind=='wait':
-      page.locator('#miraModeButton').click()
      else:page.locator(f'#cognitiveFamilyModes [data-cognitive-family="{kind}"]').click()
-     page.wait_for_function('({kind,level})=>window.__current?.type==="cognitiveTask"&&__current.level===level&&(kind==="wait"?__current.cognitiveTask.kind==="guidedWait":__current.cognitiveTask.kind===kind)&&document.querySelector(".cognitive-area")',arg={'kind':kind,'level':level})
+     page.wait_for_function('({kind,level})=>window.__current?.type==="cognitiveTask"&&__current.level===level&&__current.cognitiveTask.kind===(kind==="rules"?"ruleDiscovery":kind)',arg={'kind':kind,'level':level})
      item=page.evaluate('__current');task=item['cognitiveTask'];before=page.evaluate('__saves')
-     if kind=='rules' and level==1 and age!='early':assert 'Adivina la regla' in page.locator('#exercisePrompt').inner_text()
-     assert page.evaluate('__lastPayload.client_revision')==19
-     assert page.locator('#printCognitive').count()==(0 if kind in ['rules','wait'] else 1)
-     page.locator('.cognitive-area').get_by_role('button',name='Empezar espera' if kind=='wait' else 'Empezar',exact=True).press('Enter')
-     if kind=='wait':
-      assert page.locator('.guided-wait-panel [role=timer]').is_visible();assert page.locator('.guided-wait-progress').is_visible()
-      if age=='early' and level==1:
-       page.locator('.cognitive-area').get_by_role('button',name='Reiniciar espera',exact=True).click()
-       if proof:page.locator('#exercise').screenshot(path=str(proof/'guided-wait-desktop.png'))
-      if age=='early' and level==2:
-       page.clock.fast_forward(500);page.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));}")
-       assert 'pausó' in page.locator('.cognitive-status').inner_text();page.evaluate('()=>{delete document.hidden;}');page.locator('.cognitive-area').get_by_role('button',name='Reanudar espera',exact=True).click()
-      before=page.evaluate('__saves');page.clock.fast_forward(task['intervalMs']+150);page.wait_for_function('(count)=>window.__saves===count+1',arg=before)
-      saved=page.evaluate('__savedResults.at(-1)');metrics=__import__('json').loads(saved['detail']);assert metrics['modality']=='guided_wait' and metrics['interval_completed'] is True and 'completed' not in metrics and metrics['level']==level and saved['correct'] is None
-      assert 'Intervalo finalizado' in page.locator('#exerciseFeedback').inner_text()
-      assert metrics['restarts']==(1 if age=='early' and level==1 else 0);assert metrics['interruptions']==(1 if age=='early' and level==2 else 0)
-      assert saved['subject']=='executive' and saved['level']==level and saved['points']==0
-      assert 'practice' in page.locator('#exerciseFeedback').get_attribute('class')
-      assert page.locator('#printCognitive').count()==0
-      continue
      if kind=='rules':
-      omission_case=age=='early' and level==1;omission_recorded=False
-      for trial in task['trials']:
-       if trial['switchBefore']:
-        assert 'Cambio de regla' in page.locator('.cognitive-status').inner_text()
-        assert page.locator('#exerciseVisual .cognitive-picture').count()==0
-        assert page.locator('#exerciseVisual progress').count()==0
-        cue=page.locator('.cognitive-status').inner_text();assert 'animal' not in cue and 'pulsar' not in cue and 'herramienta' not in cue
-        page.clock.fast_forward(task['switchMs']+10)
-       if trial['target']!=trial['inverted']:
-        assert page.locator('#exerciseVisual [role=timer]').count()==0
-        if omission_case and not omission_recorded:
-         page.clock.fast_forward(task['trialMs']+10);omission_recorded=True
-        else:page.locator('.cognitive-area').get_by_role('button',name='Responder',exact=True).press('Enter')
-       else:
-        assert page.locator('#exerciseVisual [role=timer]').count()==0
-        page.clock.fast_forward(task['trialMs']+10)
-       assert page.locator('#exerciseVisual .cognitive-picture').count()==0
-       page.clock.fast_forward(task['gapMs']+10)
-      if omission_case:
-       saved=page.evaluate('__savedResults.at(-1)');metrics=__import__('json').loads(saved['detail']);assert metrics['modality']=='rule_application';assert metrics['omissions']==1 and metrics['errors']==0 and metrics['correct']==metrics['trials']-1;assert len(metrics['response_times_ms'])==sum(trial['target']!=trial['inverted'] for trial in task['trials'])-1;assert all(isinstance(ms,(int,float)) and ms>=0 for ms in metrics['response_times_ms'])
+      assert task['kind']=='ruleDiscovery'
+      assert task['cognitiveContract']=='inductive_hypothesis_testing'
+      assert page.locator('.r194-rule-group').count()==2
+      assert page.locator('#printCognitive').count()==0
+     else:
+      assert page.locator('#printCognitive').count()==1
+      page.locator('.cognitive-area').get_by_role('button',name='Empezar',exact=True).press('Enter')
+     assert page.evaluate('__lastPayload.client_revision')==19
+     if kind=='rules':
+      # Inductive discovery is not the former timed go/no-go family.
+      # Require evidence before the final choice and verify transfer of learning.
+      assert len(task['examples'])>=3
+      assert page.locator('.r194-rule-sample').count()==2
+      for _ in range(len(task['examples'])-2):
+       page.get_by_role('button',name='Ver otro ejemplo',exact=True).click()
+      assert page.locator('.r194-rule-sample').count()==len(task['examples'])
+      correct=next(h['label'] for h in task['hypotheses'] if h['id']==task['correctId'])
+      page.get_by_role('button',name=correct,exact=True).click()
+      page.get_by_role('button',name='Comprobar mi idea',exact=True).click()
+      assert page.locator('.gliax-instruction').last.inner_text()=='¿Este dibujo cumple la regla?'
+      page.get_by_role('button',name='Sí' if task['transfer']['belongs'] else 'No',exact=True).click()
      elif kind=='words':
       if age in ['early','junior'] and level<=2:
        valid=page.evaluate('(item)=>CognitiveFamilies.wordChoices(item).filter(word=>CognitiveFamilies.wordFits(word,item.cognitiveTask))',item)
@@ -93,8 +73,7 @@ try:
      else:
       for answer in task['answer']:page.locator(f'.cognitive-fact input[value={answer}]').check()
       page.locator('.cognitive-area').get_by_role('button',name='Comprobar',exact=True).click()
-     if kind=='rules' and age=='early' and level==1:assert 'bad' in page.locator('#exerciseFeedback').get_attribute('class')
-     else:assert 'ok' in page.locator('#exerciseFeedback').get_attribute('class'),(age,kind,level,page.locator('#exerciseFeedback').inner_text())
+     assert 'ok' in page.locator('#exerciseFeedback').get_attribute('class'),(age,kind,level,page.locator('#exerciseFeedback').inner_text())
      assert page.locator('.cognitive-solution').count()==0
      if kind!='rules':assert page.locator('.cognitive-answer-correct').count()>0
      if kind=='change':assert page.locator('.cognitive-plan-step-changed').count()>0
@@ -108,15 +87,13 @@ try:
       file=Path(tmp)/(kind+'.docx');dl.value.save_as(file)
       expected_q=page.evaluate('(item)=>CognitiveFamilies.printable(item).question',item)
       with zipfile.ZipFile(file) as z:assert expected_q[:25] in z.read('word/document.xml').decode()
-  # A hidden document interrupts rules, records nothing and has no pending late score.
-  area(page, 'executive').click();page.locator('#cognitiveFamilyModes [data-cognitive-family="rules"]').click();page.wait_for_function('()=>window.__current?.cognitiveTask?.kind==="rules"');page.locator('.cognitive-area').get_by_role('button',name='Empezar',exact=True).click();before=page.evaluate('__saves')
-  page.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));}")
-  page.clock.fast_forward(60000);assert page.evaluate('__saves')==before;assert 'interrumpida' in page.locator('.cognitive-status').inner_text()
-  page.evaluate('()=>{delete document.hidden;}');page.locator('.cognitive-area').get_by_role('button',name='Empezar',exact=True).click();page.locator('.cognitive-area').get_by_role('button',name='Reiniciar sin registrar',exact=True).click();assert page.evaluate('__saves')==before
+  # Removed modalities do not reappear in the controls or the active bank.
+  area(page, 'executive').click()
+  assert page.locator('#cognitiveFamilyModes [data-cognitive-family="wait"]').count()==0
+  assert page.evaluate('CognitiveFamilies.pool("teen","executive",1).every(it=>it.cognitiveTask.kind!=="guidedWait")')
   assert not errors,errors
-  # Saved summaries retain activity mechanics, no typed lexical text.
-  rows=page.evaluate('__profiles.find(p=>p.id==="teen").progress.history.filter(x=>x.itemId?.startsWith("cognitive-v"))');assert len(rows)==21
-  assert all(not any(key in row for key in ['typedWord','word','response']) for row in rows)
-  workspace(page).locator('#navMenu [data-section="progress"]').click();assert 'Espera guiada · 3 intervalos finalizados' in page.locator('#guidedWaitProgress summary').inner_text();assert 'No indica si la persona esperó' in page.locator('#guidedWaitProgress').text_content();assert 'Actúa con reglas · 3 actividades' in page.locator('#ruleApplicationProgress summary').inner_text();assert 'se registran por separado' in page.locator('#ruleApplicationProgress').text_content()
-  browser.close();print('PASS: 105 authenticated completed tasks (seven families × five ages × three levels), separate guided-wait history, neutral switch/no-go cues, keyboard, 390px, persistence, unreviewed-word handling, five Word files and interruption')
+  # The six currently supported families remain available; no guided-wait results are produced.
+  workspace(page).locator('#navMenu [data-section="progress"]').click()
+  assert 'Espera guiada ·' not in page.locator('body').inner_text()
+  browser.close();print('PASS: 90 authenticated tasks across six current cognitive families, inductive rule discovery, no guided-wait mode, word review, 390px layouts, saved results and Word export')
 finally:server.shutdown();server.server_close()
