@@ -12,9 +12,10 @@
 #appShell .r194-rule-options button:focus-visible{outline:3px solid #4775f5;outline-offset:2px}
 @media(max-width:580px){#appShell .r194-rule-evidence{gap:.5rem}#appShell .r194-rule-group{padding:.65rem}#appShell .r194-rule-options{grid-template-columns:1fr}}
 
-/* The same neutral countdown appears for action and no-go stimuli. */
+/* Wait-only inhibition aid: visible only when the current trial requires no response. */
 #appShell .r194-response-timer{height:.45rem;overflow:hidden;border-radius:999px;background:#dfe3f2;margin:.75rem 0 0;width:100%}
 #appShell .r194-response-timer-fill{display:block;height:100%;width:100%;transform-origin:left center;background:#4775f5;animation-name:r194-time-shrink;animation-timing-function:linear;animation-fill-mode:forwards}
+#appShell .r194-response-timer-count{display:block;margin:.4rem 0 0;text-align:center;font-weight:650;font-variant-numeric:tabular-nums;color:#25304a}
 @keyframes r194-time-shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 /* Word-level reading aid: no simulated messages, documents or image captures. */
