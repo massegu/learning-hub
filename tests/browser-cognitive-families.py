@@ -30,6 +30,15 @@ try:
      if kind=='rules':
       assert task['kind']=='ruleDiscovery'
       assert task['cognitiveContract']=='inductive_hypothesis_testing'
+      # The request hook updates __current before renderExercise mounts the new
+      # rule-discovery component. Await the matching visible hypotheses rather
+      # than interacting with buttons left over from the previous round.
+      expected_labels=[h['label'] for h in task['hypotheses']]
+      page.wait_for_function("""labels => {
+        const buttons=[...document.querySelectorAll('#exerciseOptions .r194-rule-options button')];
+        return buttons.length===labels.length &&
+          buttons.every((button,index)=>button.textContent===labels[index]);
+      }""",arg=expected_labels)
       assert page.locator('.r194-rule-group').count()==2
       assert page.locator('#printCognitive').count()==0
      else:
