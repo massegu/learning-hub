@@ -19,7 +19,17 @@ try:
    options=page.locator('#sessionDomainOptions label').evaluate_all('(els)=>els.map(e=>({domain:e.querySelector("input").value,label:e.querySelector("strong").textContent}))')
    assert [x['domain'] for x in nav]==[x['domain'] for x in options],(age,nav,options)
    aliases={'Divisiones':'Matemáticas'}
-   assert all(y['label'].startswith(aliases.get(x['label'],x['label'])) for x,y in zip(nav,options)),(age,nav,options)
+   def same_label(x,y):
+    navigation=aliases.get(x['label'],x['label'])
+    option=y['label']
+    if option.startswith(navigation):
+     return True
+    # The age-specific mathematics navigation uses the band in its label,
+    # while guided-session planning deliberately uses the generic subject.
+    return (x['domain'] in ('middleMath','teenMath')
+            and navigation.startswith('Matemáticas ')
+            and option=='Matemáticas')
+   assert all(same_label(x,y) for x,y in zip(nav,options)),(age,nav,options)
    for width in [390,1280]:
     page.set_viewport_size({'width':width,'height':900});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    # A newly exposed area can actually start, not just appear as a checkbox.
