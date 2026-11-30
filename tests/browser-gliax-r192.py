@@ -318,6 +318,11 @@ def rules(page):
     assert page.evaluate('__r4Selections') == before['n'] + 2
     assert_width(page)
 
+    # Editorial route: 'W' is the same no-go response as the UI's 'wait'.
+    # It also exercises a composite rule change instead of a historical map only.
+    open_mode(page, 'AR', 'AR193-B8-08')
+    solve()
+
     # Level 1: the visual aid is only shown on no-go trials and counts seconds.
     set_level(page, 1)
     open_mode(page, 'AR', 'AR07')
