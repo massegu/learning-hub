@@ -28,10 +28,13 @@ try:
      # Level changes await persist() before starting their exercise request.
      # Do not click a family while that delayed handler can still start a
      # competing load after the family request.
-     request_before_level=page.evaluate('__requestRevision')
-     page.locator('#exerciseLevelSelect').select_option(str(level))
-     page.wait_for_function('(baseline)=>window.__requestRevision>baseline',
-       arg=request_before_level,polling=100,timeout=10000)
+     level_selector=page.locator('#exerciseLevelSelect')
+     current_level=level_selector.input_value()
+     if current_level!=str(level):
+      request_before_level=page.evaluate('__requestRevision')
+      level_selector.select_option(str(level))
+      page.wait_for_function('(baseline)=>window.__requestRevision>baseline',
+        arg=request_before_level,polling=100,timeout=10000)
      baseline=page.evaluate('__mountRevision')
      if kind=='words':page.locator('#wordFitMode').click()
      else:page.locator(f'#cognitiveFamilyModes [data-cognitive-family="{kind}"]').click()
