@@ -47,6 +47,13 @@ try:
     expect(page.locator('.v2-dashboard')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+1'),(age,width,'horizontal overflow')
     page.screenshot(path=str(proof/f'{age}-home-{width}.png'),full_page=True)
+   # 320px with enlarged text is a supported accessibility layout,
+   # including long profile identifiers and the lower information band.
+   page.evaluate("document.documentElement.style.fontSize='20px'")
+   page.set_viewport_size({'width':320,'height':844})
+   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+1'),(age,'320px at 20px font',page.evaluate('document.documentElement.scrollWidth'))
+   page.screenshot(path=str(proof/f'{age}-home-320-large-type.png'),full_page=True)
+   page.evaluate("document.documentElement.style.fontSize=''")
    page.set_viewport_size({'width':1440,'height':940})
   # Select a profile using the new tiles: changes persistent profile, not only label.
   page.locator('.v2-profile[data-v2-profile="junior"]').click()
