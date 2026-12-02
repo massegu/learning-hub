@@ -72,3 +72,16 @@
 @media(max-width:760px){#appShell[data-design] #home .v2-heading{align-items:flex-start}#appShell[data-design] #home .v2-active-profile{min-width:100px}#appShell[data-design] #home .v2-secondary-column{grid-template-columns:1fr}#appShell[data-design] #home .v2-actions{grid-template-columns:repeat(3,minmax(0,1fr))}#appShell[data-design] #home .v2-cta{grid-column:1/-1;min-height:58px!important}#appShell[data-design] #home .v2-profiles{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell[data-design] #home .v2-area-list{grid-template-columns:repeat(3,minmax(0,1fr))}#appShell[data-design] #home .v2-footer-band{grid-template-columns:1fr}}
 @media(max-width:450px){#appShell[data-design] #home .v2-heading{flex-direction:column;gap:1rem}#appShell[data-design] #home .v2-active-profile{text-align:left}#appShell[data-design] #home .v2-actions .v2-action{font-size:.71rem!important;padding:.75rem .22rem}#appShell[data-design] #home .v2-panel{padding:1rem}#appShell[data-design] #home .v2-area-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#appShell[data-design] #home .v2-dashboard *{transition:none!important;animation:none!important}}
+
+/* Narrow phones and enlarged browser type: allow grid children to shrink and
+   break naturally instead of expanding the document's intrinsic width. */
+#appShell[data-design] #home .v2-dashboard,
+#appShell[data-design] #home .v2-dashboard :is(.v2-workspace-grid,.v2-heading,.v2-actions,.v2-profiles,.v2-area-list,.v2-section,.v2-section-heading,.v2-panel,.v2-footer-band,.v2-footer-tile,.v2-recent-copy){min-width:0;max-width:100%}
+#appShell[data-design] #home .v2-dashboard :is(.v2-action,.v2-profile,.v2-area,.v2-footer-tile){min-width:0;overflow-wrap:anywhere}
+#appShell[data-design] #home .v2-dashboard :is(.v2-section-heading h4,.v2-footer-tile strong,.v2-footer-tile small,.v2-active-profile strong){min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+  #appShell[data-design] #home .v2-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #appShell[data-design] #home .v2-actions .v2-cta{grid-column:1/-1}
+  #appShell[data-design] #home .v2-section-heading{flex-wrap:wrap}
+  #appShell[data-design] #home .v2-footer-tile{padding:.9rem}
+}
