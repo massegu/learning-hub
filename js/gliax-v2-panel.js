@@ -23,9 +23,9 @@
       <svg viewBox="0 0 64 64" role="presentation" focusable="false">
         <circle cx="32" cy="32" r="31" fill="${p.bg}"/>
         <path d="M12 61c1-15 9-22 20-22s20 7 20 22" fill="${p.shirt}"/>
-        <path d="M17 29c-2-16 7-24 16-24 11 0 18 9 15 24l-6-4-20 1z" fill="${p.hair}"/>
+        <path d="${hash(profile.id)%2===0?'M16 30c-4-16 6-25 16-25 12 0 20 9 16 25l-5-7-21 2z':'M17 31c-2-17 8-24 17-24 12 0 18 10 14 24l-5-8-20 1z'}" fill="${p.hair}"/>
         <ellipse cx="32" cy="30" rx="14" ry="17" fill="${p.skin}"/>
-        <path d="M19 23c3-16 22-18 28-1-8-4-17-1-28 1" fill="${p.hair}"/>
+        <path d="${hash(profile.id)%2===0?'M18 25c1-13 22-20 30-2-9-5-19 2-30 2':'M18 23c8-17 23-14 29-1-7-4-16-2-29 1'}" fill="${p.hair}"/>
         <circle cx="27" cy="30" r="1.5" fill="#19243a"/><circle cx="38" cy="30" r="1.5" fill="#19243a"/>
         <path d="M28 37q4 4 9 0" fill="none" stroke="#985B50" stroke-width="1.6" stroke-linecap="round"/>
       </svg></span>`;
@@ -35,6 +35,10 @@
     return ({early:'6–7 años',junior:'8–10 años',primary:'10–12 años',middle:'13–15 años',teen:'16–18 años'})[ageBand(profile)]||'Grupo sin indicar';
   }
   const glyphs={
+    play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+    add:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7m8 1v7m-3-3h7"/>',
+    session:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/>',
+    worksheet:'<path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/>',
     attention:'<circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/>',
     executive:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="m14 17 2 2 4-5"/>',
     language:'<path d="M4 5h7v14H4zM13 5h7v14h-7zM11 7q1-2 2 0"/>',
@@ -75,16 +79,16 @@
         <div class="v2-workspace-grid">
           <div class="v2-primary-column">
             <section class="v2-actions" aria-label="Acciones rápidas">
-              <button type="button" class="v2-cta" data-v2-action="train"><span class="v2-cta-icon" aria-hidden="true">▶</span><span>Iniciar entrenamiento</span><span aria-hidden="true">›</span></button>
-              <button type="button" class="v2-action" data-v2-action="new-profile"><span aria-hidden="true">＋</span>Crear perfil</button>
-              <button type="button" class="v2-action" data-v2-action="session"><span aria-hidden="true">▦</span>Preparar sesión</button>
-              <button type="button" class="v2-action" data-v2-action="worksheets"><span aria-hidden="true">▤</span>Generar ficha</button>
+              <button type="button" class="v2-cta" data-v2-action="train"><span class="v2-cta-icon">${icon('play')}</span><span>Iniciar entrenamiento</span></button>
+              <button type="button" class="v2-action" data-v2-action="new-profile"><span class="v2-action-icon">${icon('add')}</span>Crear perfil</button>
+              <button type="button" class="v2-action" data-v2-action="session"><span class="v2-action-icon">${icon('session')}</span>Preparar sesión</button>
+              <button type="button" class="v2-action" data-v2-action="worksheets"><span class="v2-action-icon">${icon('worksheet')}</span>Generar ficha</button>
             </section>
             <section class="v2-section v2-profile-section" aria-labelledby="v2ProfilesHeading">
               <div class="v2-section-heading"><h4 id="v2ProfilesHeading">Mis perfiles <span>(${profiles.length})</span></h4><button type="button" class="v2-text-link" data-v2-action="all-profiles">Ver todos <span aria-hidden="true">→</span></button></div>
               <div class="v2-profiles">${chosen.map(p=>`<button type="button" class="v2-profile ${p.id===profile.id?'is-active':''}" data-v2-profile="${esc(p.id)}" ${p.id===profile.id?'aria-current="true"':''} aria-label="Seleccionar perfil ${esc(p.name)}">
                 ${avatar(p,ageBand(p))}<strong>${esc(p.name)}</strong><small>${esc(ageLabel(p))}</small></button>`).join('')}
-                <button type="button" class="v2-profile v2-profile-add" data-v2-action="new-profile"><span aria-hidden="true">＋</span><strong>Añadir perfil</strong></button>
+                ${profiles.length>3?'<button type="button" class="v2-profile v2-profile-more" data-v2-action="all-profiles"><span aria-hidden="true">•••</span><strong>Otros perfiles</strong></button>':''}
               </div>
             </section>
             <section class="v2-section v2-areas-section" aria-labelledby="v2AreasHeading">
@@ -99,14 +103,13 @@
             </section>
             <section class="v2-panel v2-session" aria-labelledby="v2SessionHeading"><h4 id="v2SessionHeading">Preparar una sesión</h4>
               <p>Selecciona las áreas y el número de actividades para trabajar con este perfil.</p>
-              <div class="v2-session-step"><span>01</span>Seleccionar áreas</div><div class="v2-session-step"><span>02</span>Elegir la duración</div>
               <button type="button" class="v2-session-button" data-v2-action="session">Configurar sesión <span aria-hidden="true">→</span></button>
             </section>
           </div>
         </div>
         <div class="v2-footer-band">
           <button type="button" class="v2-footer-tile" data-v2-action="progress"><span class="v2-footer-symbol">${icon('executive')}</span><span><strong>Progreso del perfil</strong><small>Consultar actividad y resultados registrados</small></span><span aria-hidden="true">→</span></button>
-          <button type="button" class="v2-footer-tile" data-v2-action="worksheets"><span class="v2-footer-symbol">${icon('language')}</span><span><strong>Fichas y recursos</strong><small>Preparar materiales imprimibles</small></span><span aria-hidden="true">→</span></button>
+          <button type="button" class="v2-footer-tile" data-v2-action="worksheets"><span class="v2-footer-symbol">${icon('language')}</span><span><strong>Fichas imprimibles</strong><small>Preparar materiales para las sesiones</small></span><span aria-hidden="true">→</span></button>
         </div>
       </div>`;
     container.querySelectorAll('[data-v2-action]').forEach(button=>button.addEventListener('click',()=>actions.action(button.dataset.v2Action)));
