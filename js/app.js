@@ -1121,7 +1121,7 @@
     const subjects=visibleAreas(ageData().subjects);
     const areas=subjects.map(id=>({id,label:subjectLabel(id)}));
     const actions={
-      areaTitle:id=>SUBJECT_META[id]?.name||subjectLabel(id)||'Actividad',
+      areaTitle:id=>SUBJECT_META[id]?.name||'Actividad',
       action:name=>{
         if(name==='train'){switchSection('training');return;}
         if(name==='new-profile'){$('#newProfileBtn').click();return;}
