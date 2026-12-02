@@ -4,9 +4,11 @@ on:
     branches:
       - integration/gliax-r195-concurrency-20261128
       - fix/gliax-r195-ar-wait-cue-20261130
+      - feat/gliax-v2-panel-profesional-20261202
     paths:
       - '.github/workflows/r195-qa.yml'
       - 'js/**'
+      - 'css/**'
       - 'supabase/functions/request-learning-content/**'
       - 'tests/**'
       - 'tools/**'
@@ -43,6 +45,20 @@ jobs:
         run: python tests/browser-gliax-r192.py
       - name: Browser - R19.5 actual practice UI with two tabs and synthetic RPC
         run: python tests/browser-gliax-r195-integration.py
+      - name: Browser - GLIAX V2 professional dashboard and visual captures
+        env:
+          GLIAX_V2_CAPTURES: ${{ runner.temp }}/gliax-v2-panel-screenshots
+        run: |
+          mkdir -p "$GLIAX_V2_CAPTURES"
+          python tests/browser-gliax-v2-panel.py
+      - name: Upload GLIAX V2 visual captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gliax-v2-panel-screenshots
+          path: ${{ runner.temp }}/gliax-v2-panel-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Node regression (all test suites)
         run: npm test
       - name: Python regression (all unittest suites)
