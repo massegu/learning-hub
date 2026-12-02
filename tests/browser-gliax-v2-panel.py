@@ -23,7 +23,8 @@ try:
   page.on('pageerror',lambda error:errors.append(str(error)))
   page.goto(f'http://127.0.0.1:{server.server_port}',wait_until='networkidle')
   expect(page.locator('#v2ProfessionalPanel .v2-dashboard')).to_be_visible()
-  assert page.locator('#v2ProfessionalPanel .v2-profile').count()==3
+  assert page.locator('#v2ProfessionalPanel .v2-profile').count()==4
+  assert page.locator('#v2ProfessionalPanel .v2-profile-more').count()==1
   assert page.locator('#v2ProfessionalPanel .v2-profile-add').count()==0
   assert page.locator('#v2ProfessionalPanel .v2-action-icon svg').count()==3
   assert page.locator('#signOutBtn').count()==1
