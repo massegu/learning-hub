@@ -96,3 +96,9 @@
 #appShell[data-design] .sidebar .v2-signout{display:block;width:100%;margin-top:.65rem;padding:.7rem .8rem;border:1px solid #ffffff50;border-radius:9px;background:transparent;color:#fff;text-align:left;font:inherit;font-weight:600;cursor:pointer}
 #appShell[data-design] .sidebar .v2-signout:hover{background:#ffffff17}
 #appShell[data-design] .sidebar .v2-signout:focus-visible{outline:3px solid #ffd44f;outline-offset:3px}
+
+/* The fourth profile tile exists only when there are more than three profiles. */
+#appShell[data-design] #home .v2-profiles:has(.v2-profile-more){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){#appShell[data-design] #home .v2-profiles:has(.v2-profile-more){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep the sidebar truly collapsed on small screens, including sign-out. */
+@media(max-width:950px){#appShell[data-design]:not(.mobile-nav-open) .sidebar .v2-signout{display:none}}
