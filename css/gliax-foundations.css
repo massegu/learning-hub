@@ -75,7 +75,7 @@
 /*
  * Professional actions only. The existing CSS stack uses !important here;
  * keep compatibility overrides local until Package D can safely remove them.
- * #exercise and its response controls are intentionally excluded.
+ * Exercise response controls are intentionally excluded.
  */
 #appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) .primary-btn:not(.danger) {
   min-height: var(--gx-control-min-size);
