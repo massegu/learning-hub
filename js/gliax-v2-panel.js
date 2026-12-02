@@ -52,7 +52,7 @@
   function recentList(state,areaTitle,independent){
     if(independent)return '<p class="v2-empty">Sesión independiente: las actividades no se guardan.</p>';
     if(state?.status==='loading')return '<p class="v2-empty" role="status">Consultando actividad guardada…</p>';
-    if(state?.status==='error')return '<p class="v2-empty" role="status">No se pudo consultar la actividad guardada. Puedes volver a intentarlo.</p>';
+    if(state?.status==='error')return '<p class="v2-empty" role="status">No se pudo consultar la actividad guardada. Vuelve a Inicio para reintentar.</p>';
     if(!state||!Array.isArray(state.items)||!state.items.length)return '<p class="v2-empty">Aún no hay resultados guardados en este perfil.</p>';
     return '<ol class="v2-recent-list">'+state.items.slice(0,3).map(row=>{
       const area=areaTitle(row.subject);
@@ -63,7 +63,8 @@
     const {container,profile,profiles,areas,actions,recent,independent}=options;
     if(!container||!profile||!Array.isArray(profiles)||!actions)return false;
     const age=ageBand(profile);
-    const chosen=profiles.slice(0,3);
+    const chosen=profiles.some(p=>p.id===profile.id)&&!profiles.slice(0,3).some(p=>p.id===profile.id)
+      ? [profile,...profiles.filter(p=>p.id!==profile.id)].slice(0,3) : profiles.slice(0,3);
     const areasShown=areas.slice(0,5);
     const name=esc(profile.name||'Perfil');
     container.innerHTML=`
