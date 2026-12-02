@@ -1110,6 +1110,72 @@
     if (portal)
       portal.classList.toggle("hidden", !["active", "past_due"].includes(st));
   }
+  // V2 dashboard is a presentation projection of existing authenticated workspace data.
+  // Read only persisted/confirmed exercise_results; never show unconfirmed outbox items.
+  let v2RecentProfileId=null;
+  let v2RecentState={status:'loading',items:[]};
+  let v2RecentGeneration=0;
+  function renderV2Panel(){
+    const panel=$('#v2ProfessionalPanel');
+    if(!panel||!profile||!window.GliaxV2Panel)return;
+    const subjects=visibleAreas(ageData().subjects);
+    const areas=subjects.map(id=>({id,label:subjectLabel(id)}));
+    const actions={
+      areaTitle:id=>SUBJECT_META[id]?.name||subjectLabel(id)||'Actividad',
+      action:name=>{
+        if(name==='train'){switchSection('training');return;}
+        if(name==='new-profile'){$('#newProfileBtn').click();return;}
+        if(name==='session'){switchSection('sessionBuilder');return;}
+        if(name==='worksheets'){switchSection('homework');return;}
+        if(name==='progress'){switchSection('progress');return;}
+        if(name==='all-profiles'){
+          const shell=$('#appShell');
+          shell.classList.add('mobile-nav-open');
+          $('#workspaceMenu').setAttribute('aria-expanded','true');
+          $('#profileSelect').focus();
+        }
+      },
+      selectProfile:id=>{
+        if(profile?.id===id)return;
+        // Reuse the select handler, including independent-session confirmation.
+        const selector=$('#profileSelect');
+        selector.value=id;
+        selector.dispatchEvent(new Event('change',{bubbles:true}));
+      },
+      openArea:id=>{
+        if(!subjects.includes(id))return;
+        guidedSession=null;hideGuidedBar();
+        subject=id==='geometry'?'division':id;
+        switchSection('exercise');setupExercise();
+      }
+    };
+    window.GliaxV2Panel.render({
+      container:panel,profile,profiles,areas,actions,
+      recent:v2RecentProfileId===profile.id?v2RecentState:{status:'loading',items:[]},
+      independent:Boolean(profile._sessionOnly)
+    });
+    $('#home').classList.add('v2-home-ready');
+  }
+  async function loadV2Recent(){
+    if(!profile||!window.GliaxV2Panel)return;
+    const id=profile.id, generation=++v2RecentGeneration;
+    v2RecentProfileId=id;
+    v2RecentState={status:'loading',items:[]};
+    renderV2Panel();
+    if(profile._sessionOnly){v2RecentState={status:'empty',items:[]};renderV2Panel();return;}
+    try{
+      const rows=await API.listResults(id);
+      if(generation!==v2RecentGeneration||profile?.id!==id)return;
+      const recent=rows.filter(row=>row?.ts&&Number.isFinite(new Date(row.ts).getTime()))
+        .sort((a,b)=>new Date(b.ts)-new Date(a.ts)).slice(0,3);
+      v2RecentState={status:'ready',items:recent};
+    }catch(error){
+      if(generation!==v2RecentGeneration||profile?.id!==id)return;
+      console.warn('V2: recent confirmed activity unavailable',error);
+      v2RecentState={status:'error',items:[]};
+    }
+    renderV2Panel();
+  }
   function renderProfiles() {
     const sel = $("#profileSelect");
     sel.innerHTML = profiles
@@ -1273,7 +1339,7 @@
     $("#sectionTitle").textContent =
       id === "exercise" ? SUBJECT_META[subject].name : titles[id];
     if (id === "progress") {renderProgress();if(profile&&!profile._sessionOnly)recoverConfirmedResults(profile.id);}
-    if(id==='home')renderHomeAreaLanding();
+    if(id==='home'){renderHomeAreaLanding();loadV2Recent();}
     if(id==='exercise'){window.scrollTo(0,0);$('#exerciseHeading').focus({preventScroll:true});}
   }
   function syncActivitySettings() {
@@ -2257,6 +2323,7 @@
     renderEarlyTaskGuide();
     renderSchoolHub();
     renderSchoolTaskGuide();
+    renderV2Panel();
   }
   function missionDefinition(){return (guidedSession?.school?window.SchoolJourney:window.EarlyJourney).definition(guidedSession?.mission,profile);}
   function startSchoolMission(id){
