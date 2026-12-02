@@ -37,7 +37,7 @@ try:
    workspace(page).locator('#profileSelect').select_option(age)
    expect(page.locator('.v2-active-profile strong')).to_have_text({'early':'Sol','junior':'Alex','teen':'Nora'}[age])
    expect(page.locator('#v2ProfessionalPanel .v2-dashboard')).to_be_visible()
-   page.wait_for_function('()=>document.querySelector("#v2ProfessionalPanel .v2-recent-list")||document.querySelector("#v2ProfessionalPanel .v2-empty")')
+   page.wait_for_function('()=>["ready","error","empty","independent"].includes(document.querySelector("#v2ProfessionalPanel .v2-dashboard")?.dataset.recentStatus)',timeout=15000)
    if age in ['early','junior']:
     assert page.locator('.v2-profile.is-active .v2-avatar svg').count()==1
    else:
