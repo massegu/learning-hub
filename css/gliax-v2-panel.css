@@ -1,6 +1,6 @@
 /* GLIAX V2 · professional dashboard only. No cognitive-stimulus selectors. */
 #appShell[data-design] #home.v2-home-ready{--v2-ink:#19243a;--v2-muted:#59677c;--v2-accent:#bb1d69;--v2-line:#e4e6f0;color:var(--v2-ink)}
-#appShell[data-design] #home.v2-home-ready > :not(#v2ProfessionalPanel){display:none!important}
+#appShell[data-design] #home.v2-home-ready > :not(#v2ProfessionalPanel):not(#pendingResultStatus):not(#retryPendingResultsHome):not(#homeSessionNotice){display:none!important}
 #appShell[data-design] #home.v2-home-ready > #v2ProfessionalPanel{display:block}
 #appShell[data-design] #home .v2-dashboard{max-width:1390px;margin:0 auto 2rem;line-height:1.45;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 #appShell[data-design] #home .v2-dashboard button{font:inherit;cursor:pointer}
