@@ -48,6 +48,16 @@ try:
     assert page.locator('.v2-profile.is-active .v2-avatar svg').count()==1
    else:
     assert page.locator('.v2-profile.is-active .v2-avatar svg').count()==0
+   # Return from the QA helper's expanded account menu to a genuine default
+   # professional dashboard before taking presentation screenshots.
+   page.evaluate("""()=>{
+    const tools=document.querySelector('.account-tools');
+    if(tools) tools.open=false;
+    const shell=document.querySelector('#appShell');
+    if(shell) shell.classList.remove('mobile-nav-open');
+    const toggle=document.querySelector('#workspaceMenu');
+    if(toggle) toggle.setAttribute('aria-expanded','false');
+   }""")
    for width in [1440,768,390]:
     page.set_viewport_size({'width':width,'height':940})
     expect(page.locator('.v2-dashboard')).to_be_visible()
