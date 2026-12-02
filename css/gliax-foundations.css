@@ -1,0 +1,136 @@
+/*
+ * GLIAX Design System / Paquete A (2026-12-02)
+ * Additive foundations only. Do not restyle activity stimulus, response choices,
+ * timers or editorial pictograms. Those carry cognitive meaning.
+ * Keep early/junior interfaces lively: tokens below are age-aware.
+ */
+
+/* Stable brand and professional-interface semantics. */
+:root {
+  --gx-ink: #19243a;
+  --gx-text-muted: #667084;
+  --gx-brand: #e6338b;
+  --gx-brand-action: #b91f66; /* white text 6.09:1 */
+  --gx-brand-action-hover: #a91f65;
+  --gx-yellow: #ffd44f;
+  --gx-surface: #fff;
+  --gx-canvas: #f7f8fc;
+  --gx-border: #e5e7ef;
+  --gx-focus: #b91f66;
+  --gx-space-1: .25rem;
+  --gx-space-2: .5rem;
+  --gx-space-3: .75rem;
+  --gx-space-4: 1rem;
+  --gx-space-6: 1.5rem;
+  --gx-space-8: 2rem;
+  --gx-radius-control: .65rem;
+  --gx-radius-surface: 1rem;
+  --gx-control-min-size: 44px;
+}
+
+/*
+ * Age presentation roles are not answer/feedback roles.
+ * The young learner shell may use these accents for non-diagnostic framing,
+ * visual instructions and icons, never to recolor a scored stimulus.
+ */
+#appShell[data-design] {
+  --gx-age-frame: #e5e7ef;
+  --gx-age-icon-bg: #f0eef9;
+  --gx-age-icon-fg: #4a467b;
+  --gx-age-highlight: #e5e7ef;
+  --gx-age-surface: #fff;
+}
+
+#appShell[data-design][data-age-route="early"] {
+  --gx-age-frame: #f5b652;
+  --gx-age-icon-bg: #fff0b8;
+  --gx-age-icon-fg: #653e80;
+  --gx-age-highlight: #ffe0ec;
+  --gx-age-surface: #fffdf6;
+}
+
+#appShell[data-design][data-age-route="junior"] {
+  --gx-age-frame: #6aabc8;
+  --gx-age-icon-bg: #d7efff;
+  --gx-age-icon-fg: #24577d;
+  --gx-age-highlight: #ffe5ad;
+  --gx-age-surface: #fcfdff;
+}
+
+#appShell[data-design][data-age-route="primary"] {
+  --gx-age-frame: #8d87c6;
+  --gx-age-icon-bg: #ece9fa;
+  --gx-age-icon-fg: #443c82;
+  --gx-age-highlight: #e9f1fb;
+}
+
+#appShell[data-design][data-age-route="middle"],
+#appShell[data-design][data-age-route="teen"] {
+  --gx-age-frame: #8492a8;
+  --gx-age-icon-bg: #edf0f6;
+  --gx-age-icon-fg: #31425e;
+  --gx-age-highlight: #f1f3f8;
+}
+
+/*
+ * Professional actions only. The existing CSS stack uses !important here;
+ * keep compatibility overrides local until Package D can safely remove them.
+ * #exercise and its response controls are intentionally excluded.
+ */
+#appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) .primary-btn:not(.danger) {
+  min-height: var(--gx-control-min-size);
+  background: var(--gx-brand-action) !important;
+  border-color: var(--gx-brand-action) !important;
+  border-radius: var(--gx-radius-control);
+  color: #fff !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+
+#appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) .primary-btn:not(.danger):hover:not(:disabled) {
+  background: var(--gx-brand-action-hover) !important;
+  border-color: var(--gx-brand-action-hover) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+#appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) .primary-btn:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none;
+}
+
+#appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) :is(.secondary-btn,.ghost-light-btn) {
+  min-height: var(--gx-control-min-size);
+  border-radius: var(--gx-radius-control);
+  font-weight: 650;
+}
+
+#appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) :is(.secondary-btn,.ghost-light-btn):disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+/* Professional form fields and account settings; not answer inputs. */
+#appShell[data-design] :is(.sidebar,#home,#training,#progress,#sessionBuilder,#homework) :is(input,select,textarea) {
+  min-height: var(--gx-control-min-size);
+  border-radius: var(--gx-radius-control);
+  accent-color: var(--gx-brand-action);
+}
+
+#appShell[data-design] :is(.sidebar,#home,#training,#progress,#sessionBuilder,#homework) :is(button,input,select,textarea):focus-visible,
+#profileGate :is(button,input,select,textarea):focus-visible,
+#privacyDialog :is(button,input,select,textarea):focus-visible,
+#passwordDialog :is(button,input,select,textarea):focus-visible {
+  outline: 3px solid var(--gx-focus);
+  outline-offset: 3px;
+}
+
+/* Visible keyboard interaction and reduced motion are baseline requirements. */
+@media (prefers-reduced-motion: reduce) {
+  #appShell[data-design] :is(#home,#training,#progress,#sessionBuilder,#homework) :is(.primary-btn,.secondary-btn,.ghost-light-btn) {
+    transition: none;
+    transform: none;
+  }
+}
