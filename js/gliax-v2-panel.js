@@ -68,7 +68,7 @@
     const areasShown=areas.slice(0,5);
     const name=esc(profile.name||'Perfil');
     container.innerHTML=`
-      <div class="v2-dashboard" aria-label="Panel profesional GLIAX">
+      <div class="v2-dashboard" data-recent-status="${independent?'independent':recent?.status||'loading'}" aria-label="Panel profesional GLIAX">
         <header class="v2-heading"><div><p class="v2-overline">Espacio profesional</p><h3>Tu espacio de trabajo</h3><p>Prepara actividades y consulta el seguimiento del perfil seleccionado.</p></div>
           <div class="v2-active-profile"><span>Perfil activo</span><strong>${name}</strong><small>${esc(ageLabel(profile))}</small></div>
         </header>
