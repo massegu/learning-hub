@@ -1,8 +1,25 @@
 (function(){
   const cfg=window.LH_CONFIG;
   if(!window.supabase||!cfg) throw new Error('Supabase config missing');
+  function assertSafeEnvironment(config,loc){
+    const rawUrl=String(config?.supabaseUrl||'').trim().replace(/\/+$/,'').toLowerCase();
+    const prodOrigin=String(config?.productionOrigin||'').trim().replace(/\/+$/,'').toLowerCase();
+    const isProdConfig=config?.environment==='production'&&(!prodOrigin||rawUrl===prodOrigin);
+    if(isProdConfig&&config?.staging===true){
+      throw new Error('GLIAX ENV GUARD: configuración incompatible (staging + producción).');
+    }
+    const host=String((loc||window.location)?.hostname||'').toLowerCase();
+    if(!host||!isProdConfig)return true;
+    const isPreviewPages=host.endsWith('.pages.dev')&&host!=='learning-hub-5n9.pages.dev';
+    const isStagingHost=/(^|[.-])(staging|preview|pruebas|qa)([.-]|$)/.test(host);
+    if(isPreviewPages||isStagingHost){
+      throw new Error('GLIAX ENV GUARD: un despliegue Preview/Staging no puede usar la configuración de producción.');
+    }
+    return true;
+  }
+  assertSafeEnvironment(cfg,window.location);
   const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
-  const API={client,session:null,user:null,contentLocale:null,localeRevision:0};
+  const API={client,session:null,user:null,contentLocale:null,localeRevision:0,assertSafeEnvironment};
   const profileCodeIndex='learner_profiles_account_code_normalized_key';
   const duplicateProfileCodeMessage='Este código ya está asignado a otro perfil. Genera uno nuevo para continuar';
   function isDuplicateProfileCode(error){

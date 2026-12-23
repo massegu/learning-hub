@@ -52,7 +52,7 @@
       @media(max-width:900px){.catalog-grid,.product-grid{grid-template-columns:1fr}.cognitive-photo[src*="assets/v16_6/"]{max-height:none!important}}
     `;
     document.head.appendChild(s);
-    const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',G.dark);
+    const meta=document.querySelector('meta[name="theme-color"]'); if(meta&&!document.querySelector('link[href*="gliax-theme.css"]')) meta.setAttribute('content',G.dark);
   }
   window.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;if($('#appShell')){addStyles();[350,900,1800].forEach(ms=>setTimeout(addStyles,ms));clearInterval(t)}if(n>120)clearInterval(t)},100)});
 })();

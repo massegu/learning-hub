@@ -103,7 +103,15 @@ try:
      overflow:[...document.querySelectorAll('#navMenu button,#passwordDialog,#passwordDialog input')]
       .filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)})
       .map(e=>({id:e.id,text:e.textContent.trim(),right:e.getBoundingClientRect().right}))})""")
-    assert layout['width']<=layout['viewport']+1,(font,width,layout)
+    if layout['width']>layout['viewport']+1:
+     offenders=page.evaluate("""()=>[...document.querySelectorAll('body *')].filter(e=>{
+      const style=getComputedStyle(e),r=e.getBoundingClientRect();
+      return style.display!=='none'&&style.visibility!=='hidden'&&r.width>0&&
+       (r.right>innerWidth+2||r.left< -2);
+     }).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,90),
+      scroll:e.scrollWidth,client:e.clientWidth,
+      x:Math.round(e.getBoundingClientRect().x),right:Math.round(e.getBoundingClientRect().right)})).slice(0,35)""")
+     raise AssertionError((font,width,layout,offenders))
     assert not layout['overflow'],(font,width,layout)
   page.evaluate("document.documentElement.style.fontSize='';document.querySelector('#navMenu').style.fontFamily=''")
   page.set_viewport_size({'width':390,'height':844})

@@ -37,7 +37,7 @@ try:
    for width in [1360,390]:
     page.set_viewport_size({'width':width,'height':1000});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1');assert page.locator('.processing-sources .stimulus-table-scroll,.processing-sources .everyday-material-table').evaluate_all('(els)=>els.every(e=>e.scrollWidth<=e.clientWidth+1)'),(family,width);page.locator('#exercise').screenshot(path=f'/tmp/speed-{family}-{width}.png')
    answer=page.evaluate('__current.a');page.clock.run_for(600);page.locator('#exerciseOptions .speed-choice').evaluate_all('(els,a)=>els.find(e=>e.dataset.answer===a).click()',answer);assert 'ok' in page.locator('#exerciseFeedback').get_attribute('class')
-  assert '500' not in page.locator('#usageHint').inner_text();assert '800' in page.locator('.bank-size-hint').inner_text()
+  assert '500' not in page.locator('#usageHint').inner_text();bank_hint=page.locator('.bank-size-hint').inner_text();assert '800' not in bank_hint and 'edad y nivel' in bank_hint.lower()
   with page.expect_download() as download:
    page.evaluate('()=>{const category=Curriculum.pool("middle","speedReasoning",1).find(it=>it.speedFamily==="category"),keys=Curriculum.processingChallenges("middle",3).find(it=>it.speedFamily==="crossedKeys"),room=Curriculum.roomSpeedPool("middle",1)[0];delete category.paperQuestion;WorksheetGenerator.generate([[category],[category,keys,room]],__profiles.find(p=>p.id==="middle"))}')
   output=Path(tmp)/'speed.zip';download.value.save_as(output)

@@ -1,4 +1,6 @@
 window.LH_CONFIG = {
+  environment: "production",
+  productionOrigin: "https://duvdwsbzrivtxgeqvsln.supabase.co",
   supabaseUrl: "https://duvdwsbzrivtxgeqvsln.supabase.co",
   supabaseKey: "sb_publishable_j-4ruiZ3xma1nNJHPoROHA_-iTvSLpZ",
   stripeMode: "test",

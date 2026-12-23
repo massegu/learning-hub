@@ -41,7 +41,7 @@
       @media(max-width:800px){.search-board.cols-6,.search-board.cols-5{grid-template-columns:repeat(4,1fr)}.doc-grid{grid-template-columns:repeat(2,1fr)}}
     `;
     document.head.appendChild(style);
-    const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',COLORS.nav);
+    const meta=document.querySelector('meta[name="theme-color"]'); if(meta&&!document.querySelector('link[href*="gliax-theme.css"]')) meta.setAttribute('content',COLORS.nav);
   }
 
   function loadScript(src,test){return new Promise((resolve,reject)=>{if(test())return resolve();const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
