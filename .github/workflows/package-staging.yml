@@ -1,0 +1,226 @@
+# Manual, isolated Staging packaging workflow for GLIAX (Cloudflare Pages Direct Upload).
+# NEVER deploys to Cloudflare, GitHub Pages or Supabase, and NEVER writes to Git or databases.
+# Reusable for future Staging candidates by updating ALLOWED_CANDIDATE_SHA after QA sign-off.
+name: Empaquetar GLIAX Staging (solo ZIP)
+
+on:
+  push:
+    branches:
+      - ops/staging-package
+    paths:
+      - '.github/workflows/package-staging.yml'
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: 'Commit SHA exacto (40 hex) aprobado para empaquetar en Staging'
+        required: true
+        default: '1554cca00a2b3fe21d620f94d25895720de8ccf6'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gliax-staging-package-only
+  cancel-in-progress: false
+
+env:
+  # Single pinned source of truth for the authorized Staging candidate commit.
+  # Update this SHA explicitly when approving future Staging releases.
+  ALLOWED_CANDIDATE_SHA: '1554cca00a2b3fe21d620f94d25895720de8ccf6'
+  GLIAX_STAGING_REF: 'wejcfaralctolzxjbcil'
+  GLIAX_STAGING_ORIGIN: 'https://gliax-staging.pages.dev'
+
+jobs:
+  package-staging:
+    name: Build isolated Staging ZIP (no deployment)
+    if: github.ref == 'refs/heads/ops/staging-package' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Validate requested commit SHA (fail-closed)
+        env:
+          INPUT_SHA: ${{ inputs.target_sha || env.ALLOWED_CANDIDATE_SHA }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          target = os.environ.get('INPUT_SHA', '').strip()
+          allowed = os.environ.get('ALLOWED_CANDIDATE_SHA', '').strip()
+          if not re.fullmatch(r'[0-9a-f]{40}', target):
+              sys.exit('REFUSED: target_sha must be a full 40-character lowercase hex commit SHA.')
+          if target != allowed:
+              sys.exit(f'REFUSED: target_sha ({target}) does not match authorized candidate ({allowed}).')
+          print(f'PASS: target_sha matches authorized candidate {allowed}')
+          PY
+
+      - name: Checkout exact authorized candidate commit (read-only, no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha || env.ALLOWED_CANDIDATE_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify checked-out HEAD matches authorized SHA
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ "$ACTUAL_SHA" != "$ALLOWED_CANDIDATE_SHA" ]; then
+            echo "REFUSED: checked-out HEAD ($ACTUAL_SHA) != $ALLOWED_CANDIDATE_SHA" >&2
+            exit 1
+          fi
+          echo "PASS: checked-out HEAD verified as $ACTUAL_SHA"
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies (including dev for pinned docx@8.5.0)
+        run: npm ci --ignore-scripts --include=dev
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build isolated Staging bundle via tools/staging/build_cloudflare.py
+        env:
+          GLIAX_STAGING_PUBLISHABLE_KEY: ${{ secrets.GLIAX_STAGING_PUBLISHABLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          key = os.environ.get('GLIAX_STAGING_PUBLISHABLE_KEY', '')
+          if not key:
+              sys.exit('REFUSED: GLIAX_STAGING_PUBLISHABLE_KEY secret is missing in GitHub Environment "staging".')
+          if key.startswith('sb_secret_') or 'service_role' in key:
+              sys.exit('REFUSED: privileged key detected; only a Staging publishable key is permitted.')
+          if not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]{12,}', key):
+              sys.exit('REFUSED: GLIAX_STAGING_PUBLISHABLE_KEY does not match expected sb_publishable_* format.')
+          print('PASS: Staging publishable key format validated (value not logged)')
+          PY
+          python3 tools/staging/build_cloudflare.py
+
+      - name: Verify isolation, disabled payments, zero privileged secrets, and build ZIP
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, subprocess, sys, zipfile
+          from pathlib import Path
+
+          root = Path.cwd()
+          out = root / 'dist-gliax-staging'
+          zip_path = root / 'dist-gliax-staging.zip'
+          staging_ref = os.environ['GLIAX_STAGING_REF']
+          expected_api = f'https://{staging_ref}.supabase.co'
+
+          if not out.is_dir() or out.is_symlink():
+              sys.exit('FAIL: dist-gliax-staging directory missing or symlink')
+
+          # Required files in isolated Staging artifact
+          required = [
+              'index.html',
+              'js/config.js',
+              'js/api.js',
+              'js/staging-guard.js',
+              'js/vendor/docx-8.5.0/index.umd.js',
+              '_headers',
+              'r193-longitudinal.json',
+          ]
+          for rel in required:
+              p = out / rel
+              if not p.is_file() or p.is_symlink():
+                  sys.exit(f'FAIL: missing required Staging file {rel}')
+
+          # Forbidden repository-only paths must never enter the Pages bundle
+          for forbidden_dir in ('.git', '.github', 'supabase', 'tests', 'tools', 'scripts', 'docs', 'node_modules'):
+              if (out / forbidden_dir).exists():
+                  sys.exit(f'FAIL: forbidden directory {forbidden_dir} found in dist-gliax-staging')
+
+          # Verify flags and billing disabled
+          longitudinal = json.loads((out / 'r193-longitudinal.json').read_text(encoding='utf-8'))
+          if longitudinal != {'enabled': False}:
+              sys.exit(f'FAIL: unexpected r193-longitudinal.json content: {longitudinal}')
+
+          staged_cfg_text = (out / 'js/config.js').read_text(encoding='utf-8')
+          if '"staging":true' not in staged_cfg_text or '"billingEnabled":false' not in staged_cfg_text:
+              sys.exit('FAIL: Staging config must freeze staging=true and billingEnabled=false')
+          if expected_api not in staged_cfg_text:
+              sys.exit('FAIL: Staging config does not point to expected Staging Supabase origin')
+          if re.search(r'r195AntiRepetition\s*:\s*true|productionOrigin|"environment"\s*:\s*"production"', staged_cfg_text):
+              sys.exit('FAIL: Production marker or experimental flag found in staged js/config.js')
+
+          staged_api_text = (out / 'js/api.js').read_text(encoding='utf-8')
+          if 'GLIAX STAGING: pagos desactivados' not in staged_api_text or 'async function openBilling(' in staged_api_text:
+              sys.exit('FAIL: Billing endpoints not disabled in staged js/api.js')
+
+          # Extract operational production markers from committed js/config.js (denylist)
+          source_cfg = subprocess.check_output(['git', 'show', 'HEAD:js/config.js'], text=True)
+          denylist = []
+          for field in ('supabaseUrl', 'supabaseKey', 'supportEmail'):
+              m = re.search(r'\b' + field + r'\s*:\s*["\']([^"\']+)["\']', source_cfg)
+              if not m:
+                  sys.exit(f'FAIL: could not extract production marker {field}')
+              denylist.append(m.group(1))
+          ref_match = re.fullmatch(r'https://([a-z]{20})\.supabase\.co', denylist[0])
+          if not ref_match:
+              sys.exit('FAIL: could not extract production project ref')
+          denylist.append(ref_match.group(1))
+
+          secret_re = re.compile(
+              r'\bsb_secret_[A-Za-z0-9_-]+|\bsbp_[A-Za-z0-9_-]+|service_role|-----BEGIN .*PRIVATE KEY-----|\bsk_(?:live|test)_[A-Za-z0-9]+|\bwhsec_[A-Za-z0-9]+'
+          )
+          stripe_re = re.compile(r'https?://(?:api|checkout|billing)\.stripe\.com', re.I)
+
+          files = sorted(p for p in out.rglob('*') if p.is_file())
+          for p in out.rglob('*'):
+              if p.is_symlink():
+                  sys.exit(f'FAIL: symlink found in artifact: {p}')
+
+          for p in files:
+              raw = p.read_bytes()
+              lower_raw = raw.lower()
+              for marker in denylist:
+                  if marker and marker.encode().lower() in lower_raw:
+                      sys.exit(f'FAIL: production marker leaked into {p.relative_to(out)}')
+              if p.suffix.lower() in ('.js', '.json', '.html', '.css', ''):
+                  try:
+                      text = raw.decode('utf-8')
+                  except UnicodeDecodeError:
+                      continue
+                  if secret_re.search(text):
+                      sys.exit(f'FAIL: privileged secret pattern detected in {p.relative_to(out)}')
+                  if stripe_re.search(text):
+                      sys.exit(f'FAIL: Stripe endpoint detected in {p.relative_to(out)}')
+                  for host in re.findall(r'https?://([a-z0-9.-]+\.supabase\.co)', text, flags=re.I):
+                      if host.lower() != f'{staging_ref}.supabase.co':
+                          sys.exit(f'FAIL: foreign Supabase host {host} in {p.relative_to(out)}')
+
+          # Package dist-gliax-staging/ contents at ZIP root for Cloudflare Pages Direct Upload
+          if zip_path.exists():
+              zip_path.unlink()
+          with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+              for p in files:
+                  zf.write(p, arcname=p.relative_to(out).as_posix())
+
+          digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+          print(json.dumps({
+              'status': 'PASS',
+              'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'staging_ref': staging_ref,
+              'payments': 'disabled',
+              'experimental_flags': 'off',
+              'files_packaged': len(files),
+              'zip_file': zip_path.name,
+              'zip_bytes': zip_path.stat().st_size,
+              'zip_sha256': digest,
+          }, indent=2))
+          PY
+
+      - name: Upload dist-gliax-staging.zip artifact only (short retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-gliax-staging
+          path: dist-gliax-staging.zip
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
