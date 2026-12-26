@@ -79,7 +79,7 @@
         <div class="v2-workspace-grid">
           <div class="v2-primary-column">
             <section class="v2-actions" aria-label="Acciones rápidas">
-              <button type="button" class="v2-cta" data-v2-action="train"><span class="v2-cta-icon">${icon('play')}</span><span>Iniciar entrenamiento</span></button>
+              <button type="button" class="v2-cta" data-v2-action="train"><span class="v2-cta-icon">${icon('play')}</span><span>Elegir actividad</span></button>
               <button type="button" class="v2-action" data-v2-action="new-profile"><span class="v2-action-icon">${icon('add')}</span>Crear perfil</button>
               <button type="button" class="v2-action" data-v2-action="session"><span class="v2-action-icon">${icon('session')}</span>Preparar sesión</button>
               <button type="button" class="v2-action" data-v2-action="worksheets"><span class="v2-action-icon">${icon('worksheet')}</span>Generar ficha</button>
@@ -100,10 +100,6 @@
             <section class="v2-panel v2-activity" aria-labelledby="v2RecentHeading">
               <div class="v2-section-heading"><h4 id="v2RecentHeading">Actividad reciente</h4><button type="button" class="v2-text-link" data-v2-action="progress">Consultar progreso <span aria-hidden="true">→</span></button></div>
               ${recentList(recent,actions.areaTitle,independent)}
-            </section>
-            <section class="v2-panel v2-session" aria-labelledby="v2SessionHeading"><h4 id="v2SessionHeading">Preparar una sesión</h4>
-              <p>Selecciona las áreas y el número de actividades para trabajar con este perfil.</p>
-              <button type="button" class="v2-session-button" data-v2-action="session">Configurar sesión <span aria-hidden="true">→</span></button>
             </section>
           </div>
         </div>

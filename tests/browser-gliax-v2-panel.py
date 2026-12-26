@@ -31,7 +31,7 @@ try:
   assert page.locator('#signOutBtn').evaluate('(e)=>!e.closest("details")'), 'sign out must stay outside settings dropdown'
   assert page.locator('.topbar').is_hidden(), 'home topbar must not duplicate active profile'
   assert page.locator('#v2ProfessionalPanel .v2-footer-tile').count()==2
-  assert page.locator('#v2ProfessionalPanel [data-v2-action="session"]').count()==2
+  assert page.locator('#v2ProfessionalPanel [data-v2-action="session"]').count()==1
   assert page.locator('#v2ProfessionalPanel').get_by_text('Novedades').count()==0
   assert page.locator('#v2ProfessionalPanel').get_by_text('Sesiones planificadas').count()==0
   assert page.locator('#v2ProfessionalPanel').get_by_text('Progreso global').count()==0

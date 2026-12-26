@@ -1,0 +1,261 @@
+/* GLIAX ActivityShell — unified visual presentation for #exercise across all modalities.
+   Preserves GLIAX #19243A identity, AA contrast, >=44px touch targets, and responsive 320-1440px layouts. */
+
+#exercise .exercise-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+#exercise .exercise-breadcrumb {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #d9e2ec;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Unified modality selector (Area -> Typology -> Exercise, no separate R19.2 technical box) */
+#exercise #exerciseModalities .activity-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#exercise #r192Modalities {
+  display: contents;
+}
+
+#exercise #r192Modalities.hidden {
+  display: none;
+}
+
+#exercise #r192Modalities .mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#exercise #exerciseModalities button {
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+#exercise #exerciseModalities button[aria-pressed="true"] {
+  background: #19243a;
+  color: #ffffff;
+  border-color: #19243a;
+}
+
+/* Professional options drawer: discreet and clearly separated from child controls */
+#exercise #activityOptions.activity-settings {
+  margin: 0.5rem 0 1rem;
+  background: #f8fafc;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
+}
+
+#exercise #activityOptions > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+#exercise #r192ProfessionalNote {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+/* Unified ActivityShell 7-zone card */
+#exercise .exercise-card {
+  border: 1px solid #d9e2ec;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#exercise #exercisePrompt.prompt {
+  font-size: clamp(1.12rem, 1.9vw, 1.38rem);
+  line-height: 1.42;
+  color: #19243a;
+  font-weight: 700;
+  margin: 0;
+}
+
+#exercise #exerciseVisual:empty {
+  display: none;
+}
+
+#exercise #exerciseVisual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#exercise #exerciseVisual .cognitive-status:empty,
+#exercise #exerciseVisual .executed-status:empty {
+  display: none;
+}
+
+/* Interactive controls: consistent >=44px hit targets and clear keyboard focus */
+#exercise .cognitive-facts,
+#exercise .cognitive-source-grid,
+#exercise .r192-choices {
+  display: grid;
+  gap: 0.65rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#exercise .cognitive-source-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+
+#exercise .cognitive-source-card {
+  background: #f8fafc;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#exercise .cognitive-source-card h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.96rem;
+  color: #19243a;
+}
+
+#exercise .cognitive-fact,
+#exercise .r192-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #19243a;
+  cursor: pointer;
+  line-height: 1.38;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#exercise .cognitive-fact:hover,
+#exercise .r192-choice:hover {
+  border-color: #19243a;
+  background: #f8fafc;
+}
+
+#exercise .cognitive-fact:has(input:checked),
+#exercise .r192-choice:has(input:checked) {
+  border-color: #19243a;
+  background: #eef4fb;
+}
+
+#exercise .cognitive-fact input,
+#exercise .r192-choice input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-top: 2px;
+  accent-color: #19243a;
+}
+
+#exercise .cognitive-fact.cognitive-answer-correct {
+  border-color: #0f766e;
+  background: #ecfdf5;
+}
+
+#exercise .cognitive-fact.cognitive-answer-incorrect {
+  border-color: #b42318;
+  background: #fef2f2;
+}
+
+/* Unified action buttons & feedback */
+#exercise .exercise-card .primary-btn,
+#exercise .exercise-card .secondary-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+#exercise #exerciseFeedback:empty {
+  display: none;
+}
+
+#exercise #exerciseFeedback.feedback {
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  border-left: 4px solid #64748b;
+  background: #f8fafc;
+  color: #19243a;
+}
+
+#exercise #exerciseFeedback.feedback.ok {
+  border-left-color: #0f766e;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+#exercise #exerciseFeedback.feedback.bad {
+  border-left-color: #b42318;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+#exercise #exerciseFeedback.feedback.practice {
+  border-left-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+#exercise :is(button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #exercise .cognitive-fact,
+  #exercise .r192-choice {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #exercise .exercise-card {
+    padding: 0.9rem;
+  }
+  #exercise .exercise-navigation {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

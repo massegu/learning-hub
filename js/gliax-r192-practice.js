@@ -452,11 +452,16 @@
     area.dataset.level = String(item.level);
     feedback.setAttribute('role', 'status');
     feedback.className = 'feedback';
-    const note = node('p', ui.observe ? 'Práctica registrada al continuar. La actividad está disponible en pantalla.' :
-      'Práctica en memoria. El resultado no se guarda y la actividad solo está disponible en pantalla.', 'muted r192-note');
-    visual.append(note);
-    if (item.singleCase) visual.append(node('p', 'En este nivel hay un único caso de esta modalidad.', 'muted r192-note'));
-    else if (item.caseCount===2) visual.append(node('p', 'Esta modalidad ofrece dos casos en este nivel.', 'muted r192-note'));
+    const proNote = section?.querySelector('#r192ProfessionalNote');
+    const noteParts = [
+      ui.observe ? 'Práctica registrada al continuar.' : 'Práctica en memoria (sin guardado automático).'
+    ];
+    if (item.singleCase) noteParts.push('Un único caso disponible en este nivel.');
+    else if (item.caseCount===2) noteParts.push('Dos casos disponibles en este nivel.');
+    if (proNote) {
+      proNote.textContent = noteParts.join(' ');
+      proNote.classList.remove('hidden');
+    }
     const repeat = button('Repetir', retry);
     repeat.hidden = true;
     const started = performance.now();
@@ -524,6 +529,10 @@
       delete area.dataset.level;
       area.classList.remove('r192-response');
       section?.classList.remove('r192-active');
+      if (proNote) {
+        proNote.textContent = '';
+        proNote.classList.add('hidden');
+      }
       next.classList.add('hidden');
     };
   }

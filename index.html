@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/gliax-theme.css" />
   <link rel="stylesheet" href="css/gliax-v2-panel.css" />
   <link rel="stylesheet" href="css/gliax-r194-rule-discovery.css" />
+  <link rel="stylesheet" href="css/gliax-activity-shell.css" />
 </head>
 <body>
   <div id="authGate" class="auth-gate hidden">
@@ -126,12 +127,12 @@
       </section>
 
       <section id="training" class="section">
-        <div class="section-intro card"><div><span class="pill">ENTRENAR</span><h3>Áreas de entrenamiento</h3><p>Elige un área para empezar. También puedes preparar una sesión combinada.</p></div><button id="prepareSessionBtn" class="secondary-btn">Preparar sesión</button></div>
+        <div class="section-intro card"><div><span class="pill">ÁREAS</span><h3>Áreas de entrenamiento</h3><p>Elige un área para empezar.</p></div><button id="prepareSessionBtn" class="secondary-btn">Preparar sesión</button></div>
         <div id="homeLevels" class="level-list training-area-list"></div>
       </section>
 
       <section id="exercise" class="section">
-        <div class="exercise-navigation"><button id="exerciseReturnHome" type="button" class="secondary-btn">← Volver al panel</button><span>Actividad supervisada</span></div>
+        <div class="exercise-navigation"><button id="exerciseReturnHome" type="button" class="secondary-btn">← Volver al panel</button><span id="exerciseBreadcrumb" class="exercise-breadcrumb">Área</span></div>
         <div class="section-intro card block-banner"><div><span class="pill" id="exercisePill">ÁREA</span><h3 id="exerciseHeading" tabindex="-1">Entrenamiento</h3><p id="exerciseDescription">Actividades con tres niveles de dificultad predefinidos.</p></div></div>
         <div id="guidedSessionBar" class="guided-session-bar card hidden"><div class="guided-progress-copy"><strong id="guidedSessionTitle">Sesión guiada</strong><span id="guidedSessionProgress" role="status" aria-live="polite"></span></div><button id="cancelGuidedSession" class="mini-btn">Salir de la sesión</button></div>
         <section id="exerciseModalities" class="exercise-modalities" aria-labelledby="exerciseModalitiesTitle">
@@ -155,16 +156,15 @@
               <button id="memoryAudioModeButton" class="secondary-btn hidden" aria-pressed="false">Memoria auditiva</button>
               <div id="cognitiveFamilyModes" class="mode-switch hidden" aria-label="Retos de razonamiento"></div>
               <div id="languageModeSwitch" class="mode-switch hidden"><button class="language-mode-btn active" data-mode="grammar" aria-pressed="true">Gramática</button><button class="language-mode-btn" data-mode="spelling" aria-pressed="false">Ortografía</button><button class="language-mode-btn" data-mode="vocabulary" aria-pressed="false">Vocabulario</button><button id="wordFitMode" class="language-mode-btn hidden" type="button" aria-pressed="false">La palabra que encaja</button><button class="language-mode-btn" data-mode="writing" aria-pressed="false">Escritura</button></div>
-          </div>
-          <div id="r192Modalities" class="hidden r192-modalities">
-            <h5>Práctica en memoria R19.2</h5>
-            <div class="mode-switch" role="group" aria-label="Actividades R19.2"></div>
-            <button id="r192NewRound" class="secondary-btn hidden" type="button">Nueva ronda</button>
+              <div id="r192Modalities" class="hidden r192-modalities">
+                <div class="mode-switch" role="group" aria-label="Más tipologías del área"></div>
+                <button id="r192NewRound" class="secondary-btn hidden" type="button">Otro ejercicio</button>
+              </div>
           </div>
           <p id="documentModeHint" class="muted document-mode-hint hidden"></p>
         </section>
         <details id="activityOptions" class="activity-settings" aria-labelledby="activityOptionsSummary">
-          <summary id="activityOptionsSummary">Dificultad y opciones del profesional</summary>
+          <summary id="activityOptionsSummary">Opciones del profesional</summary>
           <div class="activity-settings-content">
             <label class="activity-sound"><input id="correctSound" type="checkbox"> Sonido suave al acertar</label>
             <label class="level-control">Dificultad<select id="exerciseLevelSelect"><option value="1">Nivel 1</option><option value="2">Nivel 2</option><option value="3">Nivel 3</option></select></label>
@@ -173,6 +173,7 @@
             <label><input type="checkbox" id="r193Adaptive" checked> Usar el historial para elegir ejercicios</label>
             <p id="r193Recommendation" role="status"></p>
           </div>
+          <p id="r192ProfessionalNote" class="muted hidden" role="status"></p>
         </details>
         <div class="exercise-layout single"><div class="exercise-card card"><div id="exerciseTopic" class="language-topic hidden"></div><div id="exercisePrompt" class="prompt" role="heading" aria-level="4"></div><div id="exerciseVisual"></div><div id="exerciseOptions" class="options-grid"></div><div id="textAnswerArea" class="text-answer-area hidden"><textarea id="textAnswerInput" rows="2" maxlength="500" placeholder="Escribe aquí tu respuesta..."></textarea><button id="textAnswerCheck" class="primary-btn">Ver una respuesta modelo</button></div><div id="selfAssessment" class="self-assessment hidden"><p>Compara tu respuesta con el modelo:</p><div id="modelAnswer" class="explanation"></div><div class="self-buttons"><button data-self="true" class="secondary-btn">Lo he conseguido</button><button data-self="false" class="ghost-light-btn">Necesito practicar</button></div></div><button id="reviseWritingAnswer" class="secondary-btn hidden" type="button">Revisar mi texto</button><div id="exerciseFeedback" class="feedback"></div><div id="exerciseExplanation" class="explanation hidden"></div><div id="progressSaveStatus" class="progress-save-status" role="status" aria-live="polite"></div><button id="retryProgressSave" class="secondary-btn hidden" type="button">Reintentar guardado</button><button id="retryResultSave" class="secondary-btn hidden" type="button">Reintentar resultados de forma segura</button><button id="retryContentLoad" class="secondary-btn hidden" type="button">Reintentar carga del ejercicio</button><button id="exerciseNext" class="primary-btn hidden">Siguiente →</button><div class="exercise-meta exercise-meta-footer" aria-label="Información de la actividad"><span id="exerciseCounter">Ejercicio 1</span><div class="exercise-account-usage"><details class="daily-usage"><summary id="usageHint" class="muted">Uso de hoy</summary><p id="dailyUsageExplanation"></p></details><span class="bank-size-hint">Actividades graduadas por edad y nivel</span> · <span class="mini-score"><b id="subjectScore">0</b> pts</span></div></div></div></div>
       </section>

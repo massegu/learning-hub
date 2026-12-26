@@ -77,7 +77,7 @@ test('exercise keeps modalities visible, professional difficulty compact and act
  assert.ok(app.includes("$('#exerciseReturnHome').addEventListener('click',()=>switchSection('home'))"));
  assert.ok(html.includes('<details id="activityOptions" class="activity-settings"'));
  assert.ok(html.includes('<section id="exerciseModalities" class="exercise-modalities"'));
- assert.ok(html.includes('<summary id="activityOptionsSummary">Dificultad y opciones del profesional</summary>'));
+ assert.ok(html.includes('<summary id="activityOptionsSummary">Opciones del profesional</summary>'));
  assert.ok(html.indexOf('id="exerciseModalities"')<html.indexOf('id="activityOptions"'));
  assert.ok(html.indexOf('id="exerciseNext"')<html.indexOf('class="exercise-meta exercise-meta-footer"'));
  assert.ok(html.includes('id="exerciseCounter"'));

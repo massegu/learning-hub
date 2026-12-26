@@ -1284,6 +1284,7 @@
   function navSymbol(id){
     const p={home:'<path d="m3 11 9-8 9 8v10h-7v-6h-4v6H3z"/>',
       training:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1" fill="currentColor"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="7" cy="19" r="1" fill="currentColor"/>',
+      sessionBuilder:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/>',
       homework:'<path d="M5 3h11l3 3v15H5z"/><path d="M15 3v4h4M9 12h6m-6 4h6"/>',
       progress:'<path d="M3 20V4m0 16h18M7 16l4-5 3 2 5-7"/>'};
     return '<svg class="redesign-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+p[id]+'</svg>';
@@ -1292,7 +1293,8 @@
     const nav = $("#navMenu");
     const items = [
       ["home", "⌂", "Inicio"],
-      ["training", "→", "Entrenar"],
+      ["training", "→", "Áreas"],
+      ["sessionBuilder", "☰", "Sesiones"],
       ["homework", "⇩", "Fichas"],
       ["progress", "↗", "Progreso"],
     ];
@@ -1317,10 +1319,10 @@
   }
   const titles = {
     home: "Panel",
-    training: "Entrenar",
+    training: "Áreas",
     exercise: "Entrenamiento",
     division: "Divisiones",
-    sessionBuilder: "Crear sesión",
+    sessionBuilder: "Sesiones",
     progress: "Progreso",
     homework: "Fichas para casa",
   };
@@ -1452,6 +1454,9 @@
     $('#photoModeSwitch [data-photos=true]').textContent=subject==='attention'?'Encuentra las diferencias':'Escenas cotidianas';
     $$('#photoModeSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(!memoryAudioOnly&&!cognitiveOnly&&!executedOnly&&(b.dataset.photos==='true')===photoOnly)));
 
+    const r192Controls=$('#r192Modalities');
+    const localModes=guidedSession?[]:window.GliaxR192Practice.available(subject,route,state.levels[subject]||1);
+    const localKeys=new Set(localModes.map(([key])=>key));
     const availableCognitiveBank=window.CognitiveFamilies.pool(route,subject,state.levels[subject]||1);
     // Attention now has one clear task family: compare sources and find contradictions.
     const cognitiveBank=availableCognitiveBank.filter(it=>capability.cognitiveKinds.includes(it.cognitiveTask.kind));
@@ -1464,12 +1469,17 @@
     fallingButton.setAttribute('aria-pressed',String(cognitiveOnly&&cognitiveFamily==='falling'));
     if(!cognitiveBank.length&&!capability.speed.words&&!capability.fallingWords)cognitiveOnly=false;
     $('#cognitiveMode').classList.add('hidden');
-    const families=[...new Set(cognitiveBank.map(it=>it.cognitiveTask.kind==='guidedWait'?'wait':it.cognitiveTask.kind==='ruleDiscovery'?'rules':it.cognitiveTask.kind))].filter(kind=>kind!=='wait');
+    const hiddenByEditorial=new Set([
+      ...(localKeys.has('EC')?['contradiction']:[]),
+      ...(localKeys.has('CP')?['change']:[]),
+      ...(localKeys.has('IN')?['information']:[]),
+    ]);
+    const families=[...new Set(cognitiveBank.map(it=>it.cognitiveTask.kind==='guidedWait'?'wait':it.cognitiveTask.kind==='ruleDiscovery'?'rules':it.cognitiveTask.kind))].filter(kind=>kind!=='wait'&&!hiddenByEditorial.has(kind));
     if(subject==='attention'&&families.includes('contradiction')&&!guidedSession?.randomFamilies)cognitiveFamily='contradiction';
     else if(!families.includes(cognitiveFamily)&&!(waitAvailable&&cognitiveFamily==='wait')&&!(capability.fallingWords&&cognitiveFamily==='falling')&&!(capability.speed.words&&cognitiveFamily==='words'))cognitiveFamily='';
     const familyModes=$('#cognitiveFamilyModes');
     familyModes.replaceChildren();
-    if(cognitiveBank.length&&!isLang&&!isReading){
+    if(families.length&&!isLang&&!isReading){
       const choices=subject==='attention'?families.map(key=>({key,label:window.CognitiveFamilies.definitions[key].title})):[{key:'',label:'Sesión aleatoria'},...families.map(key=>({key,label:window.CognitiveFamilies.definitions[key].title}))];
       for(const choice of choices){
         const button=document.createElement('button');button.type='button';button.className='modality-button';button.dataset.cognitiveFamily=choice.key;button.textContent=choice.label;
@@ -1481,11 +1491,16 @@
     $('#executedMode').classList.toggle('hidden',!capability.executed||subject==='executive');
     $('#executedMode').textContent=subject==='attention'?'Búsqueda y secuencias':'Sesión aleatoria';
     $('#executedMode').setAttribute('aria-pressed',String(executedOnly&&!executedFamily));
-    $('#documentModeSwitch').classList.toggle('hidden',!['attention','executive'].includes(subject)||isReading);
+    const hideDuplicateExecPlan=subject==='executive'&&localKeys.has('planning');
+    $('#documentModeSwitch').classList.toggle('hidden',!['attention','executive'].includes(subject)||isReading||(hideDuplicateExecPlan&&!documentSupport));
     $('#documentModeSwitch [data-documents="true"]').classList.toggle('hidden',!documentSupport||isReading);
-    $('#documentModeSwitch [data-documents="false"]').classList.toggle('hidden',!['attention','executive'].includes(subject)||isReading);
+    $('#documentModeSwitch [data-documents="false"]').classList.toggle('hidden',!['attention','executive'].includes(subject)||isReading||hideDuplicateExecPlan);
     $('#documentModeSwitch [data-documents=false]').textContent=subject==='executive'?'Planificación':'Busca y compara';
     $('#documentModeSwitch [data-documents=true]').textContent=subject==='executive'?'Resuelve con documentos':'Explora documentos';
+    if(localKeys.has('AR')){
+      $('#miraChoices [data-interaction-kind="symbols"]').classList.add('hidden');
+      if(interactionOnly&&interactionKind==='symbols'){interactionOnly=false;}
+    }
     $('#photoModeSwitch [data-photos=false]').textContent='Recuerda imágenes y secuencias';
     $('#documentModeHint').classList.add('hidden');
     $$('#documentModeSwitch [data-documents]').forEach(b=>b.setAttribute('aria-pressed',String(!cognitiveOnly&&!interactionOnly&&!photoOnly&&(executedOnly?(b.dataset.documents==='false'&&['compare','plan'].includes(executedFamily)):(b.dataset.documents==='true')===documentOnly))));
@@ -1497,13 +1512,6 @@
     digitalMode.setAttribute('aria-pressed',String(digitalOnly));
     syncLanguageModeButtons();
     $('#wordFitMode').setAttribute('aria-pressed',String(cognitiveOnly&&cognitiveFamily==='words'));
-    const r192Controls=$('#r192Modalities');
-    const localModes=guidedSession?[]:window.GliaxR192Practice.available(subject,route,state.levels[subject]||1);
-    if (subject==='executive' && localModes.some(([key])=>key==='planning')) {
-      $('#documentModeSwitch [data-documents=false]').textContent='Ordenar instrucciones';
-    }
-    $('#miraChoices [data-interaction-kind="symbols"]').textContent=
-      localModes.some(([key])=>key==='AR')?'Responder a símbolos':'Actúa con reglas';
     if(!localModes.some(([key])=>key===r192Family)){r192Family='';r192Round=null;}
     $('#r192NewRound').classList.toggle('hidden',!r192Family);
     $('#r193ProfessionalControl').classList.toggle('hidden',!r192Family||!canRecordObservation());
@@ -1520,8 +1528,14 @@
       button.setAttribute('aria-pressed',String(key===r192Family));
       return button;
     }));
-    if(r192Family)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>button.setAttribute('aria-pressed','false'));
+    if(r192Family)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>{if(!button.dataset.r192Family)button.setAttribute('aria-pressed','false');});
     if(focusedMode)localButtons.querySelector(`[data-r192-family="${focusedMode}"]`)?.focus();
+    const breadcrumb=$('#exerciseBreadcrumb');
+    if(breadcrumb){
+      const activeBtn=$$('#exerciseModalities button[aria-pressed="true"]').find(b=>!b.closest('.hidden'));
+      const areaLabel=$('#exerciseHeading')?.textContent||m.name;
+      breadcrumb.textContent=activeBtn?`${areaLabel} · ${activeBtn.textContent.trim()}`:areaLabel;
+    }
     const hasAvailableModality=$$('#exerciseModalities button').some(button=>{
       const hiddenAncestor=button.closest('.hidden');
       return !hiddenAncestor||hiddenAncestor.id==='exerciseModalities';

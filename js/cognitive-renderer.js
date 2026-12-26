@@ -28,7 +28,32 @@ function mount(item,{visual,area,onFinish,onSkip}){
   }
  }
  function choices(values,answer){const box=n('div',undefined,'cognitive-choices');values.forEach((label,i)=>{const button=b(label,()=>answer(label,i));button.dataset.answer=label;box.append(button);});area.replaceChildren(box);}
- function selectFacts(){const selected=new Set(),contradiction=t.kind==='contradiction';status.textContent=contradiction?'Compara los dos cuadros. Busca el mismo dato en ambas fuentes y marca los valores que no coinciden.':'Marca solo los datos que necesitas para el objetivo.';const sourceGroups=contradiction?t.sourceDocs?.map(source=>({title:source.title,facts:source.rows.map(row=>({id:row.id,text:row.field+': '+row.value}))})):t.sourceGroups;if(Array.isArray(sourceGroups)){const box=n('div',undefined,'cognitive-source-grid');sourceGroups.forEach(source=>{const card=n('section',undefined,'cognitive-source-card');card.setAttribute('aria-label',source.title);card.append(n('h4',source.title));source.facts.forEach(fact=>{const label=n('label',undefined,'cognitive-fact cognitive-source-fact'),input=n('input'),copy=n('span',undefined,'cognitive-source-copy');input.type='checkbox';input.value=fact.id;input.onchange=()=>input.checked?selected.add(input.value):selected.delete(input.value);copy.append(n('span',fact.text));label.append(input,copy);if(t.factIcons?.[fact.id])label.append(picture(t.factIcons[fact.id]));card.append(label);});box.append(card);});area.replaceChildren(box,b('Comprobar',()=>finish([...selected])));return;}const box=n('div',undefined,'cognitive-facts');t.facts.forEach((fact,i)=>{const label=n('label',undefined,'cognitive-fact'),input=n('input');input.type='checkbox';input.value='f'+i;input.onchange=()=>input.checked?selected.add(input.value):selected.delete(input.value);label.append(input,n('span',fact));if(t.factIcons?.['f'+i])label.append(picture(t.factIcons['f'+i]));box.append(label);});area.replaceChildren(box,b('Comprobar',()=>finish([...selected])));}
+ function selectFacts(){
+  const selected=new Set(),contradiction=t.kind==='contradiction',correctSet=new Set(t.answer);
+  let partialPrompted=false;
+  status.textContent='';
+  const submit=()=>{
+   if(!selected.size){status.textContent='Marca al menos un dato antes de comprobar.';return;}
+   const picked=[...selected];
+   if(!contradiction&&!partialPrompted&&picked.length<correctSet.size&&picked.every(id=>correctSet.has(id))){
+    partialPrompted=true;
+    status.textContent='Has elegido una parte importante. Comprueba si te falta algún otro dato decisivo antes de volver a comprobar.';
+    return;
+   }
+   finish(picked);
+  };
+  const sourceGroups=contradiction?t.sourceDocs?.map(source=>({title:source.title,facts:source.rows.map(row=>({id:row.id,text:row.field+': '+row.value}))})):t.sourceGroups;
+  if(Array.isArray(sourceGroups)){
+   const box=n('div',undefined,'cognitive-source-grid');
+   sourceGroups.forEach(source=>{const card=n('section',undefined,'cognitive-source-card');card.setAttribute('aria-label',source.title);card.append(n('h4',source.title));source.facts.forEach(fact=>{const label=n('label',undefined,'cognitive-fact cognitive-source-fact'),input=n('input'),copy=n('span',undefined,'cognitive-source-copy');input.type='checkbox';input.value=fact.id;input.onchange=()=>input.checked?selected.add(input.value):selected.delete(input.value);copy.append(n('span',fact.text));label.append(input,copy);if(t.factIcons?.[fact.id])label.append(picture(t.factIcons[fact.id]));card.append(label);});box.append(card);});
+   const checkBtn=b('Comprobar',submit);checkBtn.className='primary-btn';
+   area.replaceChildren(box,checkBtn);return;
+  }
+  const box=n('div',undefined,'cognitive-facts');
+  t.facts.forEach((fact,i)=>{const label=n('label',undefined,'cognitive-fact'),input=n('input');input.type='checkbox';input.value='f'+i;input.onchange=()=>input.checked?selected.add(input.value):selected.delete(input.value);label.append(input,n('span',fact));if(t.factIcons?.['f'+i])label.append(picture(t.factIcons['f'+i]));box.append(label);});
+  const checkBtn=b('Comprobar',submit);checkBtn.className='primary-btn';
+  area.replaceChildren(box,checkBtn);
+ }
  function words(){const constraints=t.constraints,category={acciones:'una acción',animales:'un animal',alimentos:'un alimento',herramientas:'una herramienta'}[constraints.category];
   const clauses=category?['Ser '+category]:[];
   if(constraints.starts)clauses.push('Empezar por la letra '+constraints.starts.toUpperCase());

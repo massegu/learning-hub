@@ -34,7 +34,7 @@ test('guided waiting is removed from all exercise modalities and remains absent 
 test('solutions derive independently from clues, facts, constraints, dependencies and rule history',()=>{
  for(const age of ages)for(const level of [1,2,3])for(const it of [...families.pool(age,'executive',level),...families.pool(age,'attention',level),...families.pool(age,'language',level,'words')]){
   const t=it.cognitiveTask;let answer;
-  if(t.kind==='information')assert.match(it.q,new RegExp(`Situación: .+marca exactamente ${t.answer.length} datos que necesitas`,'i'));
+  if(t.kind==='information'){assert.doesNotMatch(it.q,/marca exactamente \d+/i);assert.doesNotMatch(it.q,/^Situación:/i);assert.ok(it.q.length>=35);}
   if(t.kind==='ruleDiscovery'){answer=t.answer;assert.equal(t.correctId,level===1?'shape':level===2?'both':'either');assert.ok(t.examples.length>=3);}
   if(t.kind==='guidedWait')answer=t.answer;
   if(t.kind==='words'){

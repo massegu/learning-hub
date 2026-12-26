@@ -45,7 +45,7 @@ function mount(item,{visual,area,onFinish,iconProfile}){
   const check=button('Comprobar plan',()=>{
    const expected=task.answer;
    const correctSelection=response.length===expected.length&&response.every(value=>expected.includes(value));
-   const correctOrder=correctSelection&&response.every((value,index)=>expected[index]===value);
+   const correctOrder=correctSelection&&root.ExecutedTasks.grade(item,response);
    message.textContent=correctOrder?'Pasos y orden correctos.':correctSelection?'Elegiste los pasos correctos. Revisa su orden.':'Revisa qué pasos hacen falta y cuáles debes dejar fuera.';
    if(!correctOrder){const solution=node('ol',undefined,'plan-solution');task.answer.forEach(value=>solution.append(node('li',value)));visual.append(node('h4','Una secuencia correcta'),solution);}
    complete();
