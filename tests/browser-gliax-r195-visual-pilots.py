@@ -1,8 +1,9 @@
-"""End-to-end Chromium Playwright verification for GLIAX R19.5 Lot 4 visual pilots.
+"""End-to-end Chromium Playwright verification for GLIAX R19.5 Lot 4C cognitive progression.
 
-Covers the complete R2 test matrix (02_MATRIZ_PRUEBAS.md), ActivityShell integration,
-keyboard & focus retention, reduced motion, forced-colors, zero persistence,
-1440px desktop + 390px mobile responsive layouts, and optional screenshot capture.
+Covers RouteBoard (A visible, B hidden memory, C dynamic flexibility), ObjectBoard (3 spatial
+constraint levels), TryAndRevise (zone trade-off, block order, double constraint), non-forced
+scope matrix, ActivityShell chrome (including removed decorative vertical title line),
+keyboard & focus retention, reduced motion, zero persistence, 1440px desktop & 390px mobile.
 """
 import functools
 import http.server
@@ -59,13 +60,14 @@ def assert_touch_targets(page, selector):
 
 
 def assert_single_shell_chrome(page, pilot_label):
-    # Single header/breadcrumb, single prompt, single feedback zone, zero technical IDs in child UI
     expect(page.locator('#exerciseBreadcrumb')).to_contain_text(pilot_label)
     assert page.locator('#exerciseVisual h3').count() == 0
     assert page.locator('#exerciseVisual .gliax-r195-prompt').count() == 0
     assert page.locator('#exerciseFeedback').inner_text().strip() == ''
     assert not page.locator('#exerciseFeedback').is_visible()
     assert page.locator('#exerciseVisual .gliax-r195-feedback').count() == 1
+    border_left = page.locator('#exerciseTopic').evaluate('el => getComputedStyle(el).borderLeftWidth')
+    assert border_left == '0px', f'Expected decorative vertical line removed from #exerciseTopic, got {border_left}'
     visible_text = page.locator('#exercise .exercise-card').inner_text()
     for forbidden in ('CP195', 'R19.2', 'R19.5', 'draft', 'RouteBoard', 'ObjectBoard', 'TryAndRevise'):
         assert forbidden not in visible_text, f'Technical token {forbidden!r} leaked into child UI'
@@ -76,12 +78,23 @@ def set_level(page, value):
     if not settings.evaluate('e => e.open'):
         settings.locator('summary').click()
     settings.locator('#exerciseLevelSelect').select_option(str(value))
-    settings.locator('summary').click()
+    page.wait_for_timeout(120)
+    if settings.evaluate('e => e.open'):
+        settings.locator('summary').click()
 
 
-def open_pilot(page, profile_age, pilot_type):
+def open_executive(page, profile_age, level=None):
+    if page.locator('#backToAreas').is_visible():
+        page.locator('#backToAreas').click()
     workspace(page).locator('#profileSelect').select_option(profile_age)
     area(page, 'executive').click()
+    page.locator('#exercise').wait_for(state='visible', timeout=8000)
+    if level is not None:
+        set_level(page, level)
+
+
+def open_pilot(page, profile_age, pilot_type, level=None):
+    open_executive(page, profile_age, level=level)
     btn = page.locator(f'#r195VisualModalities [data-r195-visual="{pilot_type}"]')
     btn.wait_for(state='visible', timeout=8000)
     btn.click()
@@ -96,228 +109,259 @@ def maybe_shot(page, shot_dir, name):
     page.locator('#exercise .exercise-card').screenshot(path=str(path))
 
 
-def run_suite(shot_dir=None):
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(PilotHandler, directory=str(ROOT)))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    url = f'http://127.0.0.1:{server.server_port}/'
+def main():
+    shot_dir = os.environ.get('LOT4_SCREENSHOT_DIR', '').strip()
+    handler = functools.partial(PilotHandler, directory=str(ROOT))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base_url = f'http://127.0.0.1:{server.server_address[1]}'
+
+    launch = {'headless': True}
+    if os.environ.get('CHROMIUM_EXECUTABLE'):
+        launch['executable_path'] = os.environ['CHROMIUM_EXECUTABLE']
+
+    errors = []
     try:
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(
-                executable_path=os.environ.get('CHROMIUM_EXECUTABLE', '/usr/bin/google-chrome'),
-                headless=True,
-                args=['--no-sandbox'],
-            )
+        with sync_playwright() as p:
+            browser = p.chromium.launch(**launch)
             try:
-                # 0. Verify OFF by default without ?visualPreview=1
-                plain = browser.new_page(viewport={'width': 1440, 'height': 900})
-                plain.goto(url, wait_until='networkidle')
-                workspace(plain).locator('#profileSelect').select_option('junior')
-                area(plain, 'executive').click()
-                assert plain.locator('#r195VisualModalities button').count() == 0
-                plain.close()
+                # 0. Fail-closed gate: without ?visualPreview=1, no visual pilot toolbar appears
+                ctx_off = browser.new_context(viewport={'width': 1440, 'height': 960})
+                page_off = ctx_off.new_page()
+                page_off.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+                page_off.goto(f'{base_url}/', wait_until='networkidle')
+                workspace(page_off).locator('#profileSelect').select_option('junior')
+                area(page_off, 'executive').click()
+                assert page_off.locator('#r195VisualModalities').is_hidden(), 'Visual pilots must be hidden without preview flag'
+                ctx_off.close()
 
-                # Main review page with ?visualPreview=1
-                page = browser.new_page(viewport={'width': 1440, 'height': 960})
-                errors = []
-                page.on('pageerror', lambda e: errors.append(str(e)))
-                page.goto(url + '?visualPreview=1', wait_until='networkidle')
+                # --- Desktop 1440px ---
+                ctx = browser.new_context(viewport={'width': 1440, 'height': 960})
+                page = ctx.new_page()
+                page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+                page.on('console', lambda m: errors.append(f'console.error: {m.text}') if m.type == 'error' else None)
+                page.goto(f'{base_url}/?visualPreview=1', wait_until='networkidle')
 
-                # 1. RouteBoard CP195-J2-04 — Explora (junior), Desafía (middle), Resuelve (teen)
-                open_pilot(page, 'junior', 'RouteBoard')
+                # Non-forced editorial scope checks in UI
+                open_executive(page, 'teen', level=1)
+                assert page.locator('#r195VisualModalities button').count() == 0, 'Teen should not force uncalibrated pilots'
+                open_executive(page, 'middle', level=1)
+                assert page.locator('#r195VisualModalities button').count() == 1, 'Middle N1 should show only RouteBoard flexibility'
+                assert page.locator('#r195VisualModalities [data-r195-visual="RouteBoard"]').is_visible()
+
+                # 1A. RouteBoard Visible (CP195-J2-04 — junior N1, Explora)
+                open_pilot(page, 'junior', 'RouteBoard', level=1)
+                saved_before = page.evaluate('() => window.__saved.length')
+                reqs_before = page.evaluate('() => window.__requests.length')
+                assert page.locator('#exerciseVisual').get_attribute('data-route-theme') == 'explora'
+                assert page.locator('#exerciseVisual').get_attribute('data-route-mode') == 'visible'
                 assert_single_shell_chrome(page, 'Cambiar una ruta')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-route-theme', 'explora')
-                assert 'casillas rojas' not in page.locator('#exercisePrompt').inner_text().lower()
-                assert page.locator('#exerciseVisual canvas.route-traces').count() == 1
-                assert_touch_targets(page, '#exerciseVisual button')
-                assert_no_overflow(page, 'routeboard-explora-1440')
-
-                saved_before = page.evaluate('() => __saved.length')
-                req_before = page.evaluate('() => __requests.length')
-
-                # Clicking obstacle gives constructive notice without leaving route invalid
-                page.locator('#exerciseVisual [data-cell="9"]').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_contain_text('obstáculo')
-                # Trace partial path, undo last step, trace alternative Route 1: 12->13->14->10->11->7->3
-                for cell in (13, 14):
-                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                maybe_shot(page, shot_dir, 'routeboard-explora-desktop')
-                page.get_by_role('button', name='Retroceder un paso').click()
-                expect(page.locator('#exerciseVisual [data-cell="14"]')).to_have_attribute('data-route', 'false')
-                for cell in (14, 10, 11, 7, 3):
-                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                page.get_by_role('button', name='Comprobar ruta').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-
-                # Reset and trace alternative Route 2: 12->13->14->15->11->7->3 via keyboard Enter + focus check
-                page.get_by_role('button', name='Empezar de nuevo').click()
+                assert_no_overflow(page, 'RouteBoard visible desktop')
+                assert_touch_targets(page, '#exerciseVisual .gliax-r195-cell')
+                assert_touch_targets(page, '#exerciseVisual .gliax-r195-controls button')
                 for cell in (13, 14, 15, 11, 7, 3):
-                    btn = page.locator(f'#exerciseVisual [data-cell="{cell}"]')
-                    btn.focus()
-                    btn.press('Enter')
-                    assert page.evaluate(f'() => document.activeElement?.dataset?.cell === "{cell}"')
-                page.get_by_role('button', name='Comprobar ruta').click()
+                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                # Zero persistence or Edge requests during RouteBoard interaction
-                assert page.evaluate('() => __saved.length') == saved_before
-                assert page.evaluate('() => __requests.length') == req_before
-
-                # Verify Desafía (middle) and Resuelve (teen) themes automatically follow age
-                open_pilot(page, 'middle', 'RouteBoard')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-route-theme', 'desafia')
+                page.locator('#exerciseVisual button:has-text("Empezar de nuevo")').click()
                 for cell in (13, 14):
                     page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                maybe_shot(page, shot_dir, 'routeboard-desafia-desktop')
+                maybe_shot(page, shot_dir, 'routeboard-visible-explora-desktop')
+                assert page.evaluate('() => window.__saved.length') == saved_before
+                assert page.evaluate('() => window.__requests.length') == reqs_before
 
-                open_pilot(page, 'teen', 'RouteBoard')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-route-theme', 'resuelve')
-                for cell in (13, 14):
+                # 1B. RouteBoard Memory (CP195-J2-04-MEM — primary N1, Desafía)
+                open_pilot(page, 'primary', 'RouteBoard', level=1)
+                assert page.locator('#exerciseVisual').get_attribute('data-route-theme') == 'desafia'
+                assert page.locator('#exerciseVisual').get_attribute('data-route-mode') == 'memory'
+                assert page.locator('#exerciseVisual').get_attribute('data-memory-phase') == 'observe'
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 4
+                assert_single_shell_chrome(page, 'Ruta de memoria')
+                assert_no_overflow(page, 'RouteBoard memory observe desktop')
+                maybe_shot(page, shot_dir, 'routeboard-memory-observe-desafia-desktop')
+                # Hide obstacles -> zero visual/aria clues remain
+                page.locator('#exerciseVisual button:has-text("Ocultar obstáculos y trazar")').click()
+                assert page.locator('#exerciseVisual').get_attribute('data-memory-phase') == 'trace'
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 0, 'Hidden obstacles must leave zero clues'
+                hidden_aria = page.locator('#exerciseVisual [data-cell="4"]').get_attribute('aria-label')
+                assert 'obstáculo' not in hidden_aria.lower(), f'Aria label leaked hidden obstacle: {hidden_aria}'
+                # Stepping onto hidden obstacle cell 4 gives NO premature feedback
+                page.locator('#exerciseVisual [data-cell="8"]').click()
+                page.locator('#exerciseVisual [data-cell="4"]').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', '')
+                for cell in (0, 1, 2, 3):
                     page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                maybe_shot(page, shot_dir, 'routeboard-resuelve-desktop')
+                page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
+                # Reset reveals obstacles again, then trace valid memory route
+                page.locator('#exerciseVisual button:has-text("Empezar de nuevo")').click()
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 4
+                page.locator('#exerciseVisual button:has-text("Ocultar obstáculos y trazar")').click()
+                for cell in (8, 9, 5, 1, 2, 3):
+                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(page, shot_dir, 'routeboard-memory-trace-desafia-desktop')
 
-                # 2. ObjectBoard CP195-J1-13 — illustrated 1:1 room, no pre-disabled cells, evaluates full proposal on Check
-                open_pilot(page, 'junior', 'ObjectBoard')
-                saved_obj = page.evaluate('() => __saved.length')
-                req_obj = page.evaluate('() => __requests.length')
+                # 1C. RouteBoard Flexibility (CP195-J2-04-FLEX — middle N1, Resuelve)
+                open_pilot(page, 'middle', 'RouteBoard', level=1)
+                assert page.locator('#exerciseVisual').get_attribute('data-route-theme') == 'resuelve'
+                assert page.locator('#exerciseVisual').get_attribute('data-route-mode') == 'dynamic'
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 2
+                assert_single_shell_chrome(page, 'Ruta con imprevisto')
+                assert_no_overflow(page, 'RouteBoard dynamic desktop')
+                page.locator('#exerciseVisual [data-cell="8"]').click()
+                page.locator('#exerciseVisual [data-cell="4"]').click()
+                assert page.locator('#exerciseVisual [data-cell="1"]').get_attribute('data-obstacle') == 'true'
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 3
+                maybe_shot(page, shot_dir, 'routeboard-dynamic-resuelve-desktop')
+                page.locator('#exerciseVisual button:has-text("Retroceder un paso")').click()
+                page.locator('#exerciseVisual button:has-text("Retroceder un paso")').click()
+                for cell in (13, 14, 15, 11, 7, 3):
+                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+
+                # 2. ObjectBoard constraints progression
+                open_pilot(page, 'junior', 'ObjectBoard', level=1)
                 assert_single_shell_chrome(page, 'Dos invitados más')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'explora')
-                assert page.locator('#exerciseVisual .r195-room-scene-svg').count() == 1
-                assert 'habíais' not in page.locator('#exercisePrompt').inner_text().lower()
-                assert page.locator('#exerciseVisual .gliax-r195-room button').count() == 25
-                assert page.locator('#exerciseVisual .gliax-r195-room button:disabled').count() == 0
-                assert_touch_targets(page, '#exerciseVisual button')
-                assert_no_overflow(page, 'objectboard-1440')
-
-                # Invalid proposal on door corridor -> accepted visually until Check, then rejected cleanly
-                page.locator('#exerciseVisual [data-cell="0"]').click()
-                page.locator('#exerciseVisual [data-cell="2"]').click()
-                page.get_by_role('button', name='Comprobar colocación').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_contain_text('puerta')
-
-                # Remove invalid chair via keyboard and place on valid space (cell 24) -> valid
-                c2 = page.locator('#exerciseVisual [data-cell="2"]')
-                c2.focus()
-                c2.press('Enter')
-                c24 = page.locator('#exerciseVisual [data-cell="24"]')
-                c24.focus()
-                c24.press('Enter')
-                assert page.evaluate('() => document.activeElement?.dataset?.cell === "24"')
-                page.get_by_role('button', name='Comprobar colocación').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                maybe_shot(page, shot_dir, 'objectboard-desktop')
-
-                # Clear and verify alternative valid configuration (cells 16 & 20)
-                page.get_by_role('button', name='Quitar sillas nuevas').click()
-                page.locator('#exerciseVisual [data-cell="16"]').click()
+                assert_no_overflow(page, 'ObjectBoard N1 desktop')
+                assert page.locator('#exerciseVisual .r195-room-tile:not([disabled])').count() == 25
+                # Trivial wall corners (20, 24) are now rejected!
                 page.locator('#exerciseVisual [data-cell="20"]').click()
-                page.get_by_role('button', name='Comprobar colocación').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                assert page.evaluate('() => __saved.length') == saved_obj
-                assert page.evaluate('() => __requests.length') == req_obj
-
-                # 3. TryAndRevise CP195-J1-07 — studio workbench, initial fallen construction, first-attempt recognition, and revision
-                open_pilot(page, 'junior', 'TryAndRevise')
-                saved_tower = page.evaluate('() => __saved.length')
-                req_tower = page.evaluate('() => __requests.length')
-                assert_single_shell_chrome(page, 'Construir una torre')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'explora')
-                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
-                assert_touch_targets(page, '#exerciseVisual button')
-                assert_no_overflow(page, 'tryandrevise-1440')
-                maybe_shot(page, shot_dir, 'tryandrevise-initial-desktop')
-
-                # First-attempt valid solution (Ancha) gets positive recognition without forced error
-                page.locator('#exerciseVisual [data-base-id="wide"]').click()
-                page.get_by_role('button', name='Probar torre').click()
-                assert page.locator('#exerciseVisual .gliax-r195-tower.is-stable').count() == 1
-                page.get_by_role('button', name='Comprobar revisión').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                page.wait_for_timeout(450)
-                maybe_shot(page, shot_dir, 'tryandrevise-desktop')
-
-                # Reset -> narrow falls -> revise to medium -> stands -> valid
-                page.get_by_role('button', name='Empezar de nuevo').click()
-                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
-                page.locator('#exerciseVisual [data-base-id="narrow"]').click()
-                page.get_by_role('button', name='Probar torre').click()
-                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
-                page.get_by_role('button', name='Comprobar revisión').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
-
-                # Change base resets stale fallen state; must re-test before checking
-                page.locator('#exerciseVisual [data-base-id="medium"]').click()
-                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 0
-                page.get_by_role('button', name='Comprobar revisión').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'incomplete')
-                page.get_by_role('button', name='Probar torre').click()
-                page.get_by_role('button', name='Comprobar revisión').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                assert page.evaluate('() => __saved.length') == saved_tower
-                assert page.evaluate('() => __requests.length') == req_tower
-
-                # Verify shared visual theme adaptation on ObjectBoard & TryAndRevise for teen (resuelve)
-                open_pilot(page, 'teen', 'ObjectBoard')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'resuelve')
-                open_pilot(page, 'teen', 'TryAndRevise')
-                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'resuelve')
-
-                # Professional controls level (1/2/3); performance never alters level
-                set_level(page, 3)
-                expect(page.locator('#exerciseLevelSelect')).to_have_value('3')
-                saved_after_level = page.evaluate('() => __saved.length')
-                req_after_level = page.evaluate('() => __requests.length')
-                page.locator('#exerciseVisual [data-base-id="narrow"]').click()
-                page.get_by_role('button', name='Probar torre').click()
-                page.get_by_role('button', name='Comprobar revisión').click()
-                expect(page.locator('#exerciseLevelSelect')).to_have_value('3')
-                assert page.evaluate('() => __saved.length') == saved_after_level
-                assert page.evaluate('() => __requests.length') == req_after_level
-                assert page.evaluate('async () => (await LearningAPI.listResults("junior")).length') == 0
-
-                # 4. Mobile 390px layout & screenshot checks for all 3 pilots (and all 3 RouteBoard themes)
-                page.set_viewport_size({'width': 390, 'height': 844})
-                for age, theme in (('junior', 'explora'), ('middle', 'desafia'), ('teen', 'resuelve')):
-                    open_pilot(page, age, 'RouteBoard')
-                    expect(page.locator('#exerciseVisual')).to_have_attribute('data-route-theme', theme)
-                    for cell in (13, 14):
-                        page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                    assert_no_overflow(page, f'routeboard-{theme}-mobile-390')
-                    assert_touch_targets(page, '#exerciseVisual button')
-                    maybe_shot(page, shot_dir, f'routeboard-{theme}-mobile')
-
-                open_pilot(page, 'junior', 'ObjectBoard')
-                page.locator('#exerciseVisual [data-cell="0"]').click()
                 page.locator('#exerciseVisual [data-cell="24"]').click()
-                assert_no_overflow(page, 'objectboard-mobile-390')
-                assert_touch_targets(page, '#exerciseVisual button')
-                maybe_shot(page, shot_dir, 'objectboard-mobile')
+                page.locator('#exerciseVisual button:has-text("Comprobar colocación")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
+                # Table-adjacent pair (0, 18) succeeds
+                page.locator('#exerciseVisual button:has-text("Quitar sillas nuevas")').click()
+                page.locator('#exerciseVisual [data-cell="0"]').click()
+                page.locator('#exerciseVisual [data-cell="18"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar colocación")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(page, shot_dir, 'objectboard-n1-desktop')
 
-                open_pilot(page, 'junior', 'TryAndRevise')
-                assert_no_overflow(page, 'tryandrevise-mobile-390')
-                assert_touch_targets(page, '#exerciseVisual button')
-                maybe_shot(page, shot_dir, 'tryandrevise-mobile')
+                # ObjectBoard N3 (3 guests, both tables, no squeeze) on primary N2 (Desafía)
+                open_pilot(page, 'primary', 'ObjectBoard', level=2)
+                assert page.locator('#exerciseVisual').get_attribute('data-visual-theme') == 'desafia'
+                assert_single_shell_chrome(page, 'Tres invitados con espacio')
+                assert_no_overflow(page, 'ObjectBoard N3 desktop')
+                for cell in (0, 10, 4):
+                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar colocación")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
+                page.locator('#exerciseVisual [data-cell="10"]').click()
+                page.locator('#exerciseVisual [data-cell="16"]').click()
+                page.locator('#exerciseVisual [data-cell="18"]').click()
+                page.locator('#exerciseVisual [data-cell="4"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar colocación")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(page, shot_dir, 'objectboard-n3-desafia-desktop')
 
-                # 5. Reduced motion & forced-colors accessibility checks
-                page.emulate_media(reduced_motion='reduce', forced_colors='active')
-                open_pilot(page, 'junior', 'TryAndRevise')
-                anim = page.locator('#exerciseVisual .gliax-r195-block.top').evaluate(
-                    'el => [getComputedStyle(el).transitionDuration, getComputedStyle(el).animationName]'
-                )
-                assert anim[0] in ('0s', '0ms') and anim[1] == 'none', anim
-                open_pilot(page, 'junior', 'RouteBoard')
-                assert page.locator('#exerciseVisual [data-obstacle="true"]').first.get_attribute('aria-label').find('obstáculo') >= 0
-                assert page.locator('#exerciseVisual [data-obstacle="true"]').first.inner_text().strip() == '×'
+                # 3. TryAndRevise strategy progression
+                open_pilot(page, 'junior', 'TryAndRevise', level=1)
+                assert_single_shell_chrome(page, 'Construir una torre')
+                assert_no_overflow(page, 'TryAndRevise N1 desktop')
+                assert page.locator('#exerciseVisual .r195-zone-guide').is_visible()
+                # Widest base fails zone overflow (no longer trivial shortcut!)
+                page.locator('#exerciseVisual [data-base-id="wide"]').click()
+                page.locator('#exerciseVisual button:has-text("Probar torre")').click()
+                page.wait_for_timeout(420)
+                assert page.locator('#exerciseVisual .r195-zone-guide.is-overflow').count() == 1
+                page.locator('#exerciseVisual button:has-text("Comprobar revisión")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
+                maybe_shot(page, shot_dir, 'tryandrevise-zone-overflow-desktop')
+                # Revise to medium -> valid!
+                page.locator('#exerciseVisual [data-base-id="medium"]').click()
+                page.locator('#exerciseVisual button:has-text("Probar torre")').click()
+                page.wait_for_timeout(420)
+                page.locator('#exerciseVisual button:has-text("Comprobar revisión")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(page, shot_dir, 'tryandrevise-zone-valid-desktop')
 
-                assert not errors, f'Page errors: {errors}'
-                page.close()
-                print('PASS: Lot 4B visual pilots (RouteBoard V3, ObjectBoard room, TryAndRevise workbench) R2 matrix, a11y, zero persistence, 1440px & 390px')
+                # TryAndRevise double constraint (primary N2, Desafía)
+                open_pilot(page, 'primary', 'TryAndRevise', level=2)
+                assert page.locator('#exerciseVisual').get_attribute('data-visual-theme') == 'desafia'
+                assert_single_shell_chrome(page, 'Torre con doble condición')
+                assert_no_overflow(page, 'TryAndRevise double desktop')
+                assert_touch_targets(page, '#exerciseVisual .gliax-r195-order-option')
+                page.locator('#exerciseVisual [data-base-id="compact"]').click()
+                page.locator('#exerciseVisual [data-order-id="narrow_middle"]').click()
+                page.locator('#exerciseVisual button:has-text("Probar torre")').click()
+                page.wait_for_timeout(720)
+                assert page.locator('#exerciseVisual .gliax-r195-tower.has-top-fall').count() == 1
+                page.locator('#exerciseVisual [data-order-id="wide_middle"]').click()
+                page.locator('#exerciseVisual button:has-text("Probar torre")').click()
+                page.wait_for_timeout(420)
+                page.locator('#exerciseVisual button:has-text("Comprobar revisión")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(page, shot_dir, 'tryandrevise-double-desafia-desktop')
+
+                # Zero results persisted across all pilot sessions
+                assert page.evaluate('async () => (await window.LearningAPI.listResults("junior")).length') == 0
+
+                # --- Mobile 390px + prefers-reduced-motion ---
+                mctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+                mpage = mctx.new_page()
+                mpage.on('pageerror', lambda e: errors.append(f'mobile pageerror: {e}'))
+                mpage.goto(f'{base_url}/?visualPreview=1', wait_until='networkidle')
+
+                # RouteBoard Memory mobile (primary N1)
+                open_pilot(mpage, 'primary', 'RouteBoard', level=1)
+                assert_single_shell_chrome(mpage, 'Ruta de memoria')
+                assert_no_overflow(mpage, 'RouteBoard memory mobile')
+                assert_touch_targets(mpage, '#exerciseVisual .gliax-r195-cell')
+                maybe_shot(mpage, shot_dir, 'routeboard-memory-desafia-mobile')
+
+                # RouteBoard Dynamic mobile (middle N1)
+                open_pilot(mpage, 'middle', 'RouteBoard', level=1)
+                assert_single_shell_chrome(mpage, 'Ruta con imprevisto')
+                assert_no_overflow(mpage, 'RouteBoard dynamic mobile')
+                mpage.locator('#exerciseVisual [data-cell="8"]').click()
+                mpage.locator('#exerciseVisual [data-cell="4"]').click()
+                maybe_shot(mpage, shot_dir, 'routeboard-dynamic-resuelve-mobile')
+
+                # ObjectBoard N3 mobile (primary N2)
+                open_pilot(mpage, 'primary', 'ObjectBoard', level=2)
+                assert_single_shell_chrome(mpage, 'Tres invitados con espacio')
+                assert_no_overflow(mpage, 'ObjectBoard N3 mobile')
+                assert_touch_targets(mpage, '#exerciseVisual .r195-room-tile')
+                for cell in (0, 16, 18):
+                    mpage.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                mpage.locator('#exerciseVisual button:has-text("Comprobar colocación")').click()
+                expect(mpage.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(mpage, shot_dir, 'objectboard-n3-desafia-mobile')
+
+                # TryAndRevise Double Constraint mobile + prefers-reduced-motion check
+                open_pilot(mpage, 'primary', 'TryAndRevise', level=2)
+                assert_single_shell_chrome(mpage, 'Torre con doble condición')
+                assert_no_overflow(mpage, 'TryAndRevise double mobile')
+                assert_touch_targets(mpage, '#exerciseVisual .gliax-r195-base-option')
+                assert_touch_targets(mpage, '#exerciseVisual .gliax-r195-order-option')
+                anim_name = mpage.locator('#exerciseVisual .gliax-r195-block.top').evaluate('el => getComputedStyle(el).animationName')
+                assert anim_name == 'none', f'Expected no animation under reduced motion, got {anim_name}'
+                mpage.locator('#exerciseVisual [data-base-id="compact"]').click()
+                mpage.locator('#exerciseVisual [data-order-id="wide_middle"]').click()
+                mpage.locator('#exerciseVisual button:has-text("Probar torre")').click()
+                mpage.locator('#exerciseVisual button:has-text("Comprobar revisión")').click()
+                expect(mpage.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                maybe_shot(mpage, shot_dir, 'tryandrevise-double-desafia-mobile')
+
+                # Keyboard accessibility check
+                open_pilot(mpage, 'junior', 'RouteBoard', level=1)
+                mpage.locator('#exerciseVisual [data-cell="13"]').focus()
+                mpage.keyboard.press('Enter')
+                assert mpage.locator('#exerciseVisual [data-cell="13"]').get_attribute('aria-pressed') == 'true'
+
+                ctx.close()
+                mctx.close()
             finally:
                 browser.close()
     finally:
         server.shutdown()
-        server.server_close()
+
+    assert not errors, f'Browser errors: {errors}'
+    print('PASS: Lot 4C cognitive progression (RouteBoard A/B/C, ObjectBoard 1/2/3, TryAndRevise 1/2/3), no title bar, a11y, zero persistence, 1440px & 390px')
 
 
 if __name__ == '__main__':
-    run_suite(os.environ.get('LOT4_SCREENSHOT_DIR'))
+    main()

@@ -1532,8 +1532,9 @@
     if(r192Family)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>{if(!button.dataset.r192Family)button.setAttribute('aria-pressed','false');});
     if(focusedMode)localButtons.querySelector(`[data-r192-family="${focusedMode}"]`)?.focus();
     const visualButtons=$('#r195VisualModalities');
+    const visualAge=window.AgeStages.route(profile),visualLevel=state.levels[subject]||1;
     const visualPilots=(!guidedSession&&window.GliaxR195VisualModel?.enabled?.(window))
-      ? window.GliaxR195VisualModel.PILOTS.filter(pilot=>pilot.area===subject)
+      ? window.GliaxR195VisualModel.available({area:subject,ageBand:visualAge,level:visualLevel})
       : [];
     if(!visualPilots.some(pilot=>pilot.componentType===r195VisualPilot))r195VisualPilot='';
     if(visualButtons){
@@ -1830,12 +1831,16 @@
         const VisualModel=window.GliaxR195VisualModel,VisualUI=window.GliaxR195Visual;
         if(!VisualModel?.enabled?.(window)||!VisualUI)throw new Error('La vista previa visual no está habilitada en este entorno.');
         const age=window.AgeStages.route(profile),level=state.levels[subject]||1;
+        if(!VisualModel.isSupported(r195VisualPilot,{ageBand:age,level})){
+          r195VisualPilot='';
+          setupExercise();
+          return;
+        }
         const definition=VisualModel.define(r195VisualPilot,{ageBand:age,level});
-        const meta=VisualModel.PILOTS.find(pilot=>pilot.componentType===r195VisualPilot);
         counter++;
         $("#exerciseCounter").textContent=`Ejercicio ${counter}`;
-        $("#exerciseTopic").textContent=meta?.label||'';
-        $("#exerciseTopic").classList.toggle('hidden',!meta?.label);
+        $("#exerciseTopic").textContent=definition.label||'';
+        $("#exerciseTopic").classList.toggle('hidden',!definition.label);
         $("#exercisePrompt").textContent=definition.prompt;
         $("#exerciseOptions").replaceChildren();
         $("#exerciseOptions").classList.remove('structured-options');
@@ -2932,6 +2937,10 @@
     state.levels[subject] = Number(e.target.value);
     if(window.AgeStages.forProfile(profile))profile.progress={...profile.progress,_levelCheckpoints:{...profile.progress?._levelCheckpoints,[subject]:{attempt:state.totalAttempts}}};
     await persist();
+    if(window.GliaxR195VisualModel?.enabled?.(window)){
+      setupExercise();
+      return;
+    }
     counter = 0;
     newExercise();
   };

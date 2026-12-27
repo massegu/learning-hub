@@ -7,12 +7,13 @@
   'use strict';
   if(!Model)throw Error('Missing GLIAX R19.5 visual model');
 
+  // Aligned with Panel V2 age bands (js/gliax-v2-panel.js).
   const AGE_LABELS={
-    early:'5–6 años',
-    junior:'7–8 años',
-    primary:'8–9 años',
-    middle:'10–12 años',
-    teen:'13–15 años'
+    early:'6–7 años',
+    junior:'8–10 años',
+    primary:'10–12 años',
+    middle:'13–15 años',
+    teen:'16–18 años'
   };
 
   const REASON_MESSAGES={
@@ -20,17 +21,24 @@
     route_empty:'Marca tu recorrido desde la salida antes de comprobar.',
     goal_not_reached:'Todavía no has llegado a la meta. Continúa trazando tu camino.',
     obstacle:'La ruta pasa por un obstáculo. Retrocede o prueba otro camino.',
-    objects_satisfy_constraints:'¡Bien colocado! Hay dos sillas nuevas y la puerta queda libre. Puedes probar otra distribución.',
+    hidden_obstacle:'Tu recorrido pasa por un obstáculo oculto. Puedes retroceder para cambiar el camino o empezar de nuevo para volver a verlos.',
+    dynamic_obstacle:'La ruta pasa por el paso que se ha bloqueado. Retrocede y busca una alternativa.',
+    objects_satisfy_constraints:'¡Bien colocado! La distribución cumple todas las condiciones. Puedes probar otra solución válida.',
     missing_chairs:'Todavía faltan sillas nuevas por colocar.',
-    too_many_chairs:'Has colocado más de dos sillas nuevas. Retira las que sobren.',
+    too_many_chairs:'Has colocado demasiadas sillas nuevas. Retira las que sobren.',
     door_blocked:'Alguna silla nueva ocupa el pasillo de la puerta. Retírala y busca otro espacio.',
     existing_chair_collision:'Alguna silla nueva coincide con una silla ya colocada. Prueba en un espacio libre.',
     fixed_obstacle_collision:'Alguna silla nueva coincide con una mesa fija. Prueba en un espacio libre.',
-    no_trials:'Elige una base y pulsa Probar torre antes de comprobar.',
-    selection_not_tested:'Has cambiado de base. Pulsa Probar torre para observar qué ocurre antes de comprobar.',
-    tower_falls:'La torre no se ha mantenido estable. Cambia de base y vuelve a probar.',
-    revised_after_observed_fall:'¡Muy bien! Tras observar la caída has encontrado una base con la que la torre aguanta.',
-    valid_first_attempt:'¡Muy bien! Has encontrado una base con la que la torre se mantiene estable desde el primer intento.'
+    not_near_table:'Alguna silla nueva está lejos de las mesas. Coloca todas las sillas nuevas pegadas a una mesa.',
+    tables_not_balanced:'Revisa el reparto entre la mesa izquierda y la mesa derecha para cumplir la consigna.',
+    squeezed_between_chairs:'Alguna silla nueva queda encajonada entre dos sillas ya colocadas. Busca un espacio junto a la mesa más despejado.',
+    no_trials:'Elige tu propuesta y pulsa Probar torre antes de comprobar.',
+    selection_not_tested:'Has cambiado tu propuesta. Pulsa Probar torre para observar qué ocurre antes de comprobar.',
+    tower_falls:'La base no sostiene la torre y se cae. Revisa tu estrategia y vuelve a probar.',
+    top_imbalance:'La base aguanta, pero la parte superior se desequilibra y la torre cae. Revisa el orden de los bloques y vuelve a probar.',
+    base_exceeds_zone:'La torre se mantiene en pie, pero la base sobresale de la zona de apoyo marcada en la mesa. Ajusta tu propuesta y vuelve a probar.',
+    revised_after_observed_fall:'¡Muy bien! Tras observar el resultado anterior has ajustado tu estrategia y la torre cumple todas las condiciones.',
+    valid_first_attempt:'¡Muy bien! Has anticipado una estrategia válida con la que la torre cumple todas las condiciones desde el primer intento.'
   };
 
   const STATUS_FALLBACK={
@@ -73,16 +81,16 @@
     return b;
   }
 
-  function buildRouteLegend(){
+  function buildRouteLegend(hasPrevious){
     const list=element('ul',null,'route-legend');
     list.setAttribute('aria-label','Leyenda del tablero');
     const entries=[
       ['route-key-start','⌂','Salida'],
       ['route-key-goal','★','Meta'],
       ['route-key-blocked','×','Obstáculo'],
-      ['route-key-step','','Tu camino'],
-      ['route-key-previous','','Camino anterior']
+      ['route-key-step','','Tu camino']
     ];
+    if(hasPrevious)entries.push(['route-key-previous','','Camino anterior']);
     for(const [cls,glyph,label] of entries){
       const li=element('li');
       const key=element('span',glyph,'route-key '+cls);
@@ -118,7 +126,6 @@
     const fixedChairs=d.fixed.map(cell=>{
       const col=cell%d.cols,row=Math.floor(cell/d.cols);
       const cx=col*100+50,cy=row*100+50;
-      // Left-side chairs face right toward the left table; right-side chairs face left toward the right table.
       const rot=col===0?90:col===d.cols-1?-90:0;
       return `<g transform="translate(${cx},${cy}) rotate(${rot})">
         <ellipse cx="2" cy="4" rx="28" ry="26" fill="rgba(25,36,58,0.2)"/>
@@ -147,7 +154,6 @@
         </pattern>
       </defs>
 
-      <!-- Soft interior wall ambient shadow around perimeter -->
       <rect x="0" y="0" width="500" height="14" fill="rgba(41,28,16,0.12)"/>
       <rect x="0" y="0" width="14" height="500" fill="rgba(41,28,16,0.1)"/>
 
@@ -157,13 +163,11 @@
         <rect x="206" y="4" width="88" height="492" rx="10" fill="url(#r195RunnerWeave)"/>
         <line x1="216" y1="14" x2="216" y2="486" stroke="#d4a664" stroke-width="1.5" opacity="0.65"/>
         <line x1="284" y1="14" x2="284" y2="486" stroke="#d4a664" stroke-width="1.5" opacity="0.65"/>
-        <!-- Wooden doorway frame & open door leaf at bottom threshold (cell 22) -->
         <rect x="204" y="486" width="92" height="14" rx="3" fill="#6b4223" stroke="#3f2511" stroke-width="1.6"/>
         <rect x="210" y="490" width="80" height="5" rx="2" fill="#cfa26a" opacity="0.7"/>
         <path d="M214 486 A64 64 0 0 1 278 422" fill="none" stroke="#8a5a2b" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.6"/>
         <rect x="210" y="422" width="9" height="64" rx="3.5" fill="#8b552c" stroke="#4a2b13" stroke-width="1.6"/>
         <circle cx="215" cy="432" r="2.5" fill="#f2d28b"/>
-        <!-- Subtle top passage threshold -->
         <rect x="212" y="2" width="76" height="8" rx="3" fill="#7c502c" opacity="0.8"/>
       </g>
 
@@ -172,11 +176,9 @@
         <rect x="112" y="15" width="82" height="278" rx="14" fill="rgba(25,36,58,0.22)"/>
         <rect x="107" y="9" width="86" height="282" rx="14" fill="url(#r195OakTable)" stroke="#5f3b1e" stroke-width="2.5"/>
         <rect x="113" y="15" width="74" height="270" rx="10" fill="none" stroke="#e4bc8d" stroke-width="1.4" opacity="0.55"/>
-        <!-- Festive linen table runner -->
         <rect x="134" y="13" width="32" height="274" rx="4" fill="#fffaf0" opacity="0.88"/>
         <line x1="138" y1="13" x2="138" y2="287" stroke="#d8c3a5" stroke-width="1"/>
         <line x1="162" y1="13" x2="162" y2="287" stroke="#d8c3a5" stroke-width="1"/>
-        <!-- Ceramic plates, cups & botanical centerpiece -->
         <circle cx="150" cy="54" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
         <circle cx="150" cy="54" r="11" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
         <circle cx="123" cy="84" r="7" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.4"/>
@@ -200,7 +202,6 @@
         <circle cx="350" cy="54" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
         <circle cx="350" cy="54" r="11" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
         <circle cx="376" cy="84" r="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
-        <!-- Serving platter & bowls -->
         <rect x="332" y="128" width="36" height="44" rx="12" fill="#fff7ed" stroke="#d4a373" stroke-width="1.6"/>
         <circle cx="344" cy="143" r="6" fill="#f59e0b" opacity="0.8"/>
         <circle cx="357" cy="147" r="5.5" fill="#e11d48" opacity="0.75"/>
@@ -258,35 +259,39 @@
       ctx.lineJoin='round';
       line(previous,'#fffdf8',5.5,[3,8]);
       line(previous,'#46536a',2.5,[3,8]);
-      line(route,'#fffdf8',8);
-      line(route,'#a70853',4);
+      line(route,'#fffdf8',9);
+      line(route,'#89216f',4.5);
+
+      for(const point of route.slice(1)){
+        ctx.beginPath();
+        ctx.arc(point.x,point.y,7.5,0,Math.PI*2);
+        ctx.fillStyle='#fffdf8';
+        ctx.fill();
+        ctx.lineWidth=3;
+        ctx.strokeStyle='#89216f';
+        ctx.stroke();
+      }
     }
 
-    const changes=new MutationObserver(paint);
-    changes.observe(grid,{childList:true});
-    let resize=null;
-    if(typeof ResizeObserver==='function'){
-      resize=new ResizeObserver(paint);
-      resize.observe(grid);
-    }
-    globalThis.addEventListener?.('resize',paint);
-    paint();
+    const observer=new MutationObserver(paint);
+    observer.observe(grid,{childList:true,subtree:true,attributes:true});
+    const resize=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;
+    if(resize)resize.observe(scenery);
+    const onResize=()=>paint();
+    globalThis.addEventListener('resize',onResize);
+    requestAnimationFrame(paint);
 
     return ()=>{
-      changes.disconnect();
-      resize?.disconnect();
-      globalThis.removeEventListener?.('resize',paint);
+      observer.disconnect();
+      if(resize)resize.disconnect();
+      globalThis.removeEventListener('resize',onResize);
     };
   }
 
-  function mount({host,definition,embedded=false,routeTheme=null,visualTheme=null,onSubmit=()=>{},onEvent=()=>{}}){
-    if(!(host instanceof Element))throw new TypeError('Host must be a DOM element');
-    // Fail-closed: pilots are draft preview only, never automatic exercise selection.
-    if(!definition||definition.validationStatus!=='draft'||definition.visualPreviewOnly!==true)
-      throw Error('R19.5 visual pilot requires explicit draft preview');
-    Model.evaluate(definition,null);
-    const activeTheme=visualTheme||routeTheme||Model.themeForAge(definition.ageBand);
+  function mount({host,definition,embedded=false,visualTheme=null,routeTheme=null,onEvent=()=>{},onSubmit=()=>{}}){
+    if(!host)throw new TypeError('Missing mount host');
     host.replaceChildren();
+    const activeTheme=visualTheme||routeTheme||Model.themeForAge(definition.ageBand);
     host.classList.add('gliax-r195-visual');
     host.classList.toggle('gliax-r195-embedded',Boolean(embedded));
     host.dataset.visualCase=definition.caseId;
@@ -294,8 +299,10 @@
     host.dataset.visualTheme=activeTheme;
     if(definition.componentType==='RouteBoard'){
       host.dataset.routeTheme=activeTheme;
+      host.dataset.routeMode=definition.mode||'visible';
     }else{
       delete host.dataset.routeTheme;
+      delete host.dataset.routeMode;
     }
 
     const layout=element('div',null,'gliax-r195-layout');
@@ -308,7 +315,7 @@
     feedback.setAttribute('aria-live','polite');
 
     if(!embedded){
-      const title=element('h3',definition.componentType==='RouteBoard'?'Cambiar una ruta':definition.componentType==='ObjectBoard'?'Dos invitados más':'Construir una torre');
+      const title=element('h3',definition.label);
       const prompt=element('p',definition.prompt,'gliax-r195-prompt');
       const ageLabel=AGE_LABELS[definition.ageBand]||definition.ageBand;
       const level=element('p',`${ageLabel} · Nivel ${definition.level}`,'gliax-r195-meta');
@@ -327,7 +334,10 @@
     }
     function submit(response){
       submitted=Model.evaluate(definition,response);
-      const message=REASON_MESSAGES[submitted.reason]||STATUS_FALLBACK[submitted.status];
+      let message=REASON_MESSAGES[submitted.reason]||STATUS_FALLBACK[submitted.status];
+      if(submitted.reason==='too_many_chairs'&&definition.addCount){
+        message=`Has colocado más de ${definition.addCount} sillas nuevas. Retira las que sobren.`;
+      }
       say(message,submitted.status);
       event('submitted',{status:submitted.status,reason:submitted.reason});
       onSubmit(submitted);
@@ -337,12 +347,25 @@
     const cleanup=[];
 
     if(definition.componentType==='RouteBoard'){
-      const d=definition,path=[d.start],blocked=new Set(d.blocked),old=new Set(d.previousRoute);
+      const d=definition;
+      const mode=d.mode||'visible';
+      const path=[d.start];
+      const baseBlocked=new Set(d.blocked);
+      const old=new Set(d.previousRoute||[]);
+      const dynamicBlocked=[];
+      let memoryPhase=mode==='memory'?'observe':'trace';
+
       const grid=element('div',null,'gliax-r195-grid gliax-r195-route');
       grid.style.setProperty('--gliax-cols',d.cols);
       grid.setAttribute('role','group');
       grid.setAttribute('aria-label','Tablero de rutas: cuatro filas y cuatro columnas');
-      const info=element('p','La línea discontinua muestra el camino bloqueado. Toca casillas vecinas para trazar tu nueva ruta.','gliax-r195-hint');
+
+      const infoText=mode==='memory'
+        ?'Observa los obstáculos sin prisas. Al ocultarlos, traza tu camino recordando dónde estaban.'
+        :mode==='dynamic'
+          ?'Toca casillas vecinas para trazar tu camino. Si aparece un bloqueo nuevo, retrocede y cambia de ruta.'
+          :'La línea discontinua muestra el camino bloqueado. Toca casillas vecinas para trazar tu nueva ruta.';
+      const info=element('p',infoText,'gliax-r195-hint');
       const pathBox=element('div',null,'gliax-r195-path-box');
       const pathLabel=element('span','Tu recorrido','gliax-r195-path-label');
       const pathText=element('p','','gliax-r195-path');
@@ -351,26 +374,77 @@
       aside.append(info,pathBox);
       stage.append(grid);
 
+      let startMemoryBtn=null,undo=null,check=null,reset=null;
+
+      const syncControls=()=>{
+        const observing=mode==='memory'&&memoryPhase==='observe';
+        host.dataset.memoryPhase=mode==='memory'?memoryPhase:'';
+        if(startMemoryBtn)startMemoryBtn.hidden=!observing;
+        if(check)check.hidden=observing;
+        if(undo)undo.disabled=observing||path.length<=1;
+      };
+
       const paint=()=>{
         grid.replaceChildren();
+        const hideObstacles=mode==='memory'&&memoryPhase==='trace';
+        const dynSet=new Set(dynamicBlocked);
+
         for(let i=0;i<d.rows*d.cols;i++){
-          const isBlock=blocked.has(i),used=path.includes(i),isPrevious=old.has(i);
+          const isRealBlock=baseBlocked.has(i)||dynSet.has(i);
+          const isVisibleBlock=isRealBlock&&!hideObstacles;
+          const isDynamicBlock=dynSet.has(i)&&!hideObstacles;
+          const used=path.includes(i),isPrevious=old.has(i);
           const current=i===path.at(-1),start=i===d.start,goal=i===d.goal;
+          // Zero clues during hidden memory phase: aria-label never reveals hidden obstacles.
           const label=`Fila ${Math.floor(i/d.cols)+1}, columna ${i%d.cols+1}`+
-            (start?', salida':'')+(goal?', meta':'')+(isBlock?', obstáculo prohibido':'')+(used?', en la ruta':'')+(isPrevious?', camino anterior':'');
-          const b=button(start?'⌂':goal?'★':isBlock?'×':isPrevious?'·':'',()=>{
+            (start?', salida':'')+(goal?', meta':'')+(isVisibleBlock?', obstáculo prohibido':'')+
+            (used?', en la ruta':'')+(isPrevious?', camino anterior':'');
+          const b=button(start?'⌂':goal?'★':isVisibleBlock?'×':isPrevious?'·':'',()=>{
             if(destroyed)return;
+            if(mode==='memory'&&memoryPhase==='observe'){
+              say('Observa los obstáculos y pulsa Ocultar obstáculos y trazar cuando quieras comenzar.');
+              return;
+            }
             if(i===d.start)return;
-            if(current&&path.length>1){path.pop();resetFeedback();paint();grid.querySelector(`[data-cell="${i}"]`)?.focus();return;}
-            if(isBlock){say('Esa casilla tiene un obstáculo. Busca otra alternativa.');return;}
-            if(path.at(-1)===d.goal){say('Ya has llegado a la meta. Comprueba tu ruta o empieza de nuevo.');return;}
+            if(current&&path.length>1){
+              path.pop();
+              resetFeedback();
+              paint();
+              grid.querySelector(`[data-cell="${i}"]`)?.focus();
+              return;
+            }
+            if(isVisibleBlock){
+              say('Esa casilla tiene un obstáculo. Busca otra alternativa.');
+              return;
+            }
+            if(path.at(-1)===d.goal){
+              say('Ya has llegado a la meta. Comprueba tu ruta o empieza de nuevo.');
+              return;
+            }
             const previous=path.at(-1);
             const adj=Math.abs(Math.floor(previous/d.cols)-Math.floor(i/d.cols))+Math.abs(previous%d.cols-i%d.cols)===1;
-            if(!adj||used){say('Selecciona una casilla vecina que todavía no esté en la ruta.');return;}
-            path.push(i);resetFeedback();paint();grid.querySelector(`[data-cell="${i}"]`)?.focus();
+            if(!adj||used){
+              say('Selecciona una casilla vecina que todavía no esté en la ruta.');
+              return;
+            }
+            path.push(i);
+            let statusNote='Propuesta modificada. Puedes seguir explorando y comprobar al terminar.';
+            if(mode==='dynamic'&&!dynamicBlocked.length){
+              const triggered=Model.resolveDynamicBlock(d,path);
+              if(triggered!==null&&!path.includes(triggered)){
+                dynamicBlocked.push(triggered);
+                statusNote='¡Cambio en el recorrido! Se ha bloqueado un paso más adelante. Retrocede si hace falta y busca otra ruta.';
+                event('dynamic_block_triggered',{cell:triggered});
+              }
+            }
+            resetFeedback(statusNote);
+            paint();
+            grid.querySelector(`[data-cell="${i}"]`)?.focus();
           },'gliax-r195-cell');
+
           b.dataset.cell=String(i);
-          b.dataset.obstacle=String(isBlock);
+          b.dataset.obstacle=String(isVisibleBlock);
+          if(isDynamicBlock)b.dataset.dynamicObstacle='true';
           b.dataset.route=String(used);
           b.dataset.previous=String(isPrevious);
           b.dataset.current=String(current);
@@ -382,19 +456,56 @@
           if(current)b.classList.add('is-current');
           grid.append(b);
         }
-        pathText.textContent=path.map(x=>x===d.start?'Salida':x===d.goal?'Meta':`F${Math.floor(x/d.cols)+1}·C${x%d.cols+1}`).join(' → ');
+
+        pathText.textContent=mode==='memory'&&memoryPhase==='observe'
+          ?'Observando obstáculos (sin límite de tiempo)'
+          :path.map(x=>x===d.start?'Salida':x===d.goal?'Meta':`F${Math.floor(x/d.cols)+1}·C${x%d.cols+1}`).join(' → ');
+        syncControls();
       };
 
-      const undo=button('Retroceder un paso',()=>{if(path.length>1){path.pop();resetFeedback();paint();}},'gliax-r195-secondary');
-      const check=button('Comprobar ruta',()=>submit({path:path.slice()}),'gliax-r195-primary');
-      const reset=button('Empezar de nuevo',()=>{path.splice(0,path.length,d.start);resetFeedback();paint();},'gliax-r195-secondary');
-      controls.append(undo,check,reset);
+      undo=button('Retroceder un paso',()=>{
+        if(mode==='memory'&&memoryPhase==='observe')return;
+        if(path.length>1){path.pop();resetFeedback();paint();}
+      },'gliax-r195-secondary');
+
+      if(mode==='memory'){
+        startMemoryBtn=button('Ocultar obstáculos y trazar',()=>{
+          memoryPhase='trace';
+          resetFeedback('Obstáculos ocultos. Traza ahora tu camino hasta la meta.');
+          paint();
+          grid.querySelector(`[data-cell="${d.start}"]`)?.focus();
+        },'gliax-r195-primary');
+      }
+
+      check=button('Comprobar ruta',()=>{
+        const payload={path:path.slice()};
+        if(mode==='dynamic')payload.dynamicBlocked=dynamicBlocked.slice();
+        submit(payload);
+      },'gliax-r195-primary');
+
+      reset=button('Empezar de nuevo',()=>{
+        path.splice(0,path.length,d.start);
+        dynamicBlocked.length=0;
+        if(mode==='memory'){
+          memoryPhase='observe';
+          resetFeedback('Obstáculos visibles de nuevo. Obsérvalos y pulsa Ocultar obstáculos y trazar cuando estés listo.');
+        }else{
+          resetFeedback();
+        }
+        paint();
+      },'gliax-r195-secondary');
+
+      if(startMemoryBtn)controls.append(undo,startMemoryBtn,check,reset);
+      else controls.append(undo,check,reset);
+
+      if(mode==='memory'){
+        say('Observa dónde están los obstáculos y pulsa Ocultar obstáculos y trazar cuando estés listo.','');
+      }
       paint();
 
-      // Apply V3 RouteBoard illustrated layout: side panel (desktop) / stacked panel (mobile) + live trace canvas + legend.
       const panel=element('div',null,'route-panel');
       aside.before(panel);
-      panel.append(feedback,controls,aside,buildRouteLegend());
+      panel.append(feedback,controls,aside,buildRouteLegend((d.previousRoute||[]).length>0));
       cleanup.push(attachRouteV3Canvas(stage,grid));
 
     }else if(definition.componentType==='ObjectBoard'){
@@ -419,7 +530,6 @@
       const paint=()=>{
         grid.replaceChildren();
         for(let i=0;i<d.rows*d.cols;i++){
-          // Priority: door > existing chair > furniture > open space.
           const type=door.has(i)?'door':fixed.has(i)?'fixed':blocked.has(i)?'furniture':'space';
           const isNew=added.has(i);
           const label=`Fila ${Math.floor(i/d.cols)+1}, columna ${i%d.cols+1}, `+
@@ -455,6 +565,9 @@
 
     }else if(definition.componentType==='TryAndRevise'){
       const d=definition;
+      const hasOrders=Array.isArray(d.orders);
+      const hasZone=d.maxBaseWidth!=null;
+
       const stack=element('div',null,'gliax-r195-tower has-fallen is-settled');
       const shadow=element('div',null,'r195-tower-shadow is-fallen');
       const stageBadge=element('p','Torre anterior: caída observada','gliax-r195-tower-badge');
@@ -462,101 +575,194 @@
       const top=element('div','','gliax-r195-block top');
       const middle=element('div','','gliax-r195-block middle');
       const base=element('div','','gliax-r195-block base');
-      top.style.width=d.upperWidth+'px';
-      middle.style.width='94px';
       const initialBase=d.bases.find(b=>b.id===d.originalBase)||d.bases[0];
+      const initialOrder=hasOrders?(d.orders.find(o=>o.id===d.originalOrder)||d.orders[0]):null;
+      const initialMidW=initialOrder?initialOrder.middleWidth:d.middleWidth;
+      const initialTopW=initialOrder?initialOrder.topWidth:d.upperWidth;
+      top.style.width=initialTopW+'px';
+      middle.style.width=initialMidW+'px';
       base.style.width=initialBase.width+'px';
       stack.append(top,middle,base);
-      stage.classList.add('gliax-r195-tower-stage');
-      stage.append(stageBadge,shadow,stack);
 
-      let chosen=null;
+      let zoneGuide=null;
+      if(hasZone){
+        zoneGuide=element('div',null,'r195-zone-guide');
+        zoneGuide.style.width=d.maxBaseWidth+'px';
+        zoneGuide.setAttribute('aria-label','Zona de apoyo marcada en la mesa');
+        const zoneTag=element('span','Zona de apoyo','r195-zone-label');
+        zoneGuide.append(zoneTag);
+      }
+
+      stage.classList.add('gliax-r195-tower-stage');
+      if(zoneGuide)stage.append(stageBadge,zoneGuide,shadow,stack);
+      else stage.append(stageBadge,shadow,stack);
+
+      let chosenBase=null;
+      let chosenOrder=hasOrders?null:null;
       const trials=[];
-      const info=element('p','Observa cómo quedó la construcción anterior. Elige una base, pulsa Probar torre y decide si necesitas revisar.','gliax-r195-hint');
+
+      const info=element('p',hasOrders
+        ?'Observa la construcción anterior. Elige una base y el orden de los bloques superiores, pulsa Probar torre y revisa si hace falta.'
+        :'Observa la construcción anterior y la zona marcada en la mesa. Elige una base, pulsa Probar torre y decide si necesitas revisar.','gliax-r195-hint');
+
+      const baseLabel=element('p','Base de la torre','r195-group-label');
       const palette=element('div',null,'gliax-r195-palette');
+      palette.classList.toggle('is-four',d.bases.length===4);
       palette.setAttribute('role','group');
       palette.setAttribute('aria-label','Seleccionar base de la torre');
-      const outcome=element('p','Estado inicial: la torre anterior se cayó al poner el último bloque. Elige una base para probar.','gliax-r195-outcome');
+
+      let orderLabel=null,orderGroup=null;
+      if(hasOrders){
+        orderLabel=element('p','Orden de los bloques superiores','r195-group-label');
+        orderGroup=element('div',null,'gliax-r195-order-group');
+        orderGroup.setAttribute('role','group');
+        orderGroup.setAttribute('aria-label','Seleccionar orden de bloques superiores');
+      }
+
+      const outcome=element('p','Estado inicial: la torre anterior se cayó. Elige tu estrategia y pulsa Probar torre.','gliax-r195-outcome');
       outcome.setAttribute('role','status');
       outcome.setAttribute('aria-live','polite');
       const counter=element('p','Pruebas realizadas: 0','gliax-r195-count');
-      aside.append(info,palette,outcome,counter);
+      if(hasOrders)aside.append(info,baseLabel,palette,orderLabel,orderGroup,outcome,counter);
+      else aside.append(info,baseLabel,palette,outcome,counter);
+
+      const resetStageForEdit=()=>{
+        stack.classList.remove('has-fallen','has-top-fall','is-stable','is-settled','animate-fall','animate-settle');
+        shadow.classList.remove('is-fallen','is-stable');
+        if(zoneGuide)zoneGuide.classList.remove('is-overflow','is-fit');
+        const baseObj=d.bases.find(b=>b.id===chosenBase);
+        const orderObj=hasOrders?d.orders.find(o=>o.id===chosenOrder):null;
+        const ready=Boolean(baseObj&&(!hasOrders||orderObj));
+        stageBadge.textContent=ready?'Propuesta lista para probar':'Completa tu selección antes de probar';
+        stageBadge.dataset.state='ready';
+        outcome.textContent=ready
+          ?'Pulsa Probar torre para observar el resultado de tu estrategia.'
+          :'Elige tanto la base como el orden de los bloques superiores antes de probar.';
+        resetFeedback(ready
+          ?'Estrategia actualizada. Pulsa Probar torre para observar el resultado.'
+          :'Selecciona los elementos restantes y pulsa Probar torre.');
+      };
 
       const paint=()=>{
         palette.replaceChildren();
+        const maxOptionWidth=Math.max(...d.bases.map(b=>b.width),132);
         d.bases.forEach(v=>{
           const b=button('',()=>{
-            chosen=v.id;
-            stack.classList.remove('has-fallen','is-stable','is-settled','animate-fall','animate-settle');
-            shadow.classList.remove('is-fallen','is-stable');
-            stageBadge.textContent='Base seleccionada: '+v.label+' · lista para probar';
-            stageBadge.dataset.state='ready';
-            outcome.textContent='Pulsa Probar torre para ver si la construcción aguanta.';
-            resetFeedback('Base actualizada. Pulsa Probar torre para observar el resultado.');
+            chosenBase=v.id;
+            resetStageForEdit();
             paint();
             palette.querySelector(`[data-base-id="${v.id}"]`)?.focus();
           },'gliax-r195-base-option');
-          const previewWidth=Math.round((v.width/132)*58);
+          const previewWidth=Math.round((v.width/maxOptionWidth)*54);
           const bar=element('span',null,'r195-base-swatch');
           bar.style.width=previewWidth+'px';
           bar.setAttribute('aria-hidden','true');
           const lbl=element('span',v.label,'r195-base-label');
           b.append(bar,lbl);
           b.dataset.baseId=v.id;
-          b.setAttribute('aria-pressed',String(chosen===v.id));
+          b.setAttribute('aria-pressed',String(chosenBase===v.id));
           palette.append(b);
         });
-        const selectedObj=d.bases.find(b=>b.id===chosen)||initialBase;
-        base.style.width=selectedObj.width+'px';
-        shadow.style.setProperty('--r195-shadow-w',Math.max(selectedObj.width+28,92)+'px');
+
+        if(hasOrders&&orderGroup){
+          orderGroup.replaceChildren();
+          d.orders.forEach(o=>{
+            const b=button(o.label,()=>{
+              chosenOrder=o.id;
+              resetStageForEdit();
+              paint();
+              orderGroup.querySelector(`[data-order-id="${o.id}"]`)?.focus();
+            },'gliax-r195-order-option');
+            b.dataset.orderId=o.id;
+            b.setAttribute('aria-pressed',String(chosenOrder===o.id));
+            orderGroup.append(b);
+          });
+        }
+
+        const selectedBaseObj=d.bases.find(b=>b.id===chosenBase)||initialBase;
+        const selectedOrderObj=hasOrders?(d.orders.find(o=>o.id===chosenOrder)||initialOrder):null;
+        base.style.width=selectedBaseObj.width+'px';
+        middle.style.width=(selectedOrderObj?selectedOrderObj.middleWidth:d.middleWidth)+'px';
+        top.style.width=(selectedOrderObj?selectedOrderObj.topWidth:d.upperWidth)+'px';
+        shadow.style.setProperty('--r195-shadow-w',Math.max(selectedBaseObj.width+28,92)+'px');
       };
 
       const test=button('Probar torre',()=>{
-        if(!chosen){
-          say('Elige primero una de las bases disponibles antes de probar la torre.','incomplete');
+        if(!chosenBase){
+          say('Elige primero una base antes de probar la torre.','incomplete');
           palette.querySelector('button')?.focus();
           return;
         }
-        const trial=Model.simulateTower(d,chosen);
-        trials.push({baseId:chosen,stable:trial.stable});
-        stack.classList.remove('has-fallen','is-stable','is-settled','animate-fall','animate-settle');
-        void stack.offsetWidth; // restart brief tactile animation cleanly on repeat tests
-        if(trial.stable){
+        if(hasOrders&&!chosenOrder){
+          say('Elige también el orden de los bloques superiores antes de probar la torre.','incomplete');
+          orderGroup?.querySelector('button')?.focus();
+          return;
+        }
+        const trial=Model.simulateTower(d,chosenBase,chosenOrder);
+        trials.push({baseId:chosenBase,orderId:chosenOrder,stable:trial.stable});
+        stack.classList.remove('has-fallen','has-top-fall','is-stable','is-settled','animate-fall','animate-settle');
+        shadow.classList.remove('is-fallen','is-stable');
+        if(zoneGuide)zoneGuide.classList.remove('is-overflow','is-fit');
+        void stack.offsetWidth;
+
+        if(trial.outcome==='valid'){
           stack.classList.add('is-stable','animate-settle');
-          shadow.classList.remove('is-fallen');
           shadow.classList.add('is-stable');
+          if(zoneGuide)zoneGuide.classList.add('is-fit');
+          stageBadge.textContent='Resultado de prueba: torre estable y ajustada';
+          stageBadge.dataset.state='stable';
+          outcome.textContent='La torre se sostiene y cumple las condiciones. Pulsa Comprobar revisión para confirmar o prueba otra estrategia.';
+          resetFeedback('La prueba cumple todas las condiciones. Pulsa Comprobar revisión para confirmar.');
+        }else if(trial.outcome==='base_exceeds_zone'){
+          stack.classList.add('is-stable','animate-settle');
+          shadow.classList.add('is-stable');
+          if(zoneGuide)zoneGuide.classList.add('is-overflow');
+          stageBadge.textContent='Resultado de prueba: sobresale de la zona de apoyo';
+          stageBadge.dataset.state='fallen';
+          outcome.textContent='La torre aguanta en pie, pero la base sobresale de la zona marcada en la mesa. Revisa tu propuesta.';
+          resetFeedback('La base supera la zona marcada en la mesa. Ajusta tu estrategia y vuelve a probar.');
+        }else if(trial.outcome==='top_imbalance'){
+          stack.classList.add('has-fallen','has-top-fall','animate-fall');
+          shadow.classList.add('is-fallen');
+          stageBadge.textContent='Resultado de prueba: la parte superior cae';
+          stageBadge.dataset.state='fallen';
+          outcome.textContent='La base aguanta, pero los bloques superiores pierden el equilibrio y caen. Revisa su orden.';
+          resetFeedback('La parte superior se desequilibra. Revisa el orden de los bloques y vuelve a probar.');
         }else{
           stack.classList.add('has-fallen','animate-fall');
-          shadow.classList.remove('is-stable');
           shadow.classList.add('is-fallen');
+          stageBadge.textContent='Resultado de prueba: la torre se cae';
+          stageBadge.dataset.state='fallen';
+          outcome.textContent='La base no sostiene la torre y se cae. Observa el resultado y prueba otra estrategia.';
+          resetFeedback('La torre se cae por falta de soporte. Puedes cambiar tu estrategia y volver a probar.');
         }
-        stageBadge.textContent=trial.stable?'Resultado de prueba: torre estable':'Resultado de prueba: la torre se cae';
-        stageBadge.dataset.state=trial.stable?'stable':'fallen';
-        outcome.textContent=trial.stable
-          ?'La torre se mantiene en pie. Pulsa Comprobar revisión para confirmar o prueba otra base.'
-          :'La torre pierde el equilibrio y cae. Observa el resultado y prueba otra base.';
         counter.textContent='Pruebas realizadas: '+trials.length;
-        resetFeedback(trial.stable
-          ?'La prueba muestra que la torre se sostiene. Pulsa Comprobar revisión para confirmar.'
-          :'La prueba muestra que la torre se cae. Puedes elegir otra base y volver a probar.');
-        event('test_run',{stable:trial.stable});
+        event('test_run',{stable:trial.stable,outcome:trial.outcome});
       },'gliax-r195-primary');
 
-      const check=button('Comprobar revisión',()=>submit({selectedBaseId:chosen,trials:trials.slice()}),'gliax-r195-accent');
+      const check=button('Comprobar revisión',()=>submit({
+        selectedBaseId:chosenBase,
+        selectedOrderId:chosenOrder,
+        trials:trials.slice()
+      }),'gliax-r195-accent');
+
       const reset=button('Empezar de nuevo',()=>{
-        chosen=null;
+        chosenBase=null;
+        chosenOrder=null;
         trials.length=0;
-        stack.classList.remove('is-stable','animate-fall','animate-settle');
+        stack.classList.remove('has-top-fall','is-stable','animate-fall','animate-settle');
         stack.classList.add('has-fallen','is-settled');
         shadow.classList.remove('is-stable');
         shadow.classList.add('is-fallen');
+        if(zoneGuide)zoneGuide.classList.remove('is-overflow','is-fit');
         stageBadge.textContent='Torre anterior: caída observada';
         stageBadge.dataset.state='fallen';
-        outcome.textContent='Estado inicial: la torre anterior se cayó al poner el último bloque. Elige una base para probar.';
+        outcome.textContent='Estado inicial: la torre anterior se cayó. Elige tu estrategia y pulsa Probar torre.';
         counter.textContent='Pruebas realizadas: 0';
-        resetFeedback('Propuesta reiniciada. Elige una base y pulsa Probar torre.');
+        resetFeedback('Propuesta reiniciada. Elige tu estrategia y pulsa Probar torre.');
         paint();
       },'gliax-r195-secondary');
+
       controls.append(test,check,reset);
       const panel=element('div',null,'r195-side-panel');
       aside.before(panel);
@@ -573,6 +779,8 @@
         host.replaceChildren();
         host.classList.remove('gliax-r195-visual','gliax-r195-embedded');
         delete host.dataset.routeTheme;
+        delete host.dataset.routeMode;
+        delete host.dataset.memoryPhase;
         delete host.dataset.visualTheme;
         delete host.dataset.visualCase;
         delete host.dataset.visualComponent;

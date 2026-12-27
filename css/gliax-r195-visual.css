@@ -498,10 +498,65 @@
   100%{transform:translateY(0)}
 }
 
+.gliax-r195-visual .gliax-r195-controls button[hidden]{display:none!important}
+.gliax-r195-visual .r195-zone-guide{
+  position:absolute;
+  bottom:calc(14% - 10px);
+  left:50%;
+  transform:translateX(-50%);
+  height:14px;
+  border-bottom:3px solid #2b3a55;
+  border-left:3px solid #2b3a55;
+  border-right:3px solid #2b3a55;
+  border-radius:0 0 6px 6px;
+  background:rgba(43,58,85,.10);
+  z-index:1;
+  pointer-events:none;
+  transition:border-color .2s ease,background-color .2s ease;
+}
+.gliax-r195-visual .r195-zone-label{
+  position:absolute;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font-size:.72rem;
+  font-weight:700;
+  color:#2b1f14;
+  background:rgba(255,250,242,.88);
+  padding:1px 7px;
+  border-radius:999px;
+  border:1px solid rgba(111,62,33,.28);
+}
+.gliax-r195-visual .r195-zone-guide.is-fit{
+  border-color:#0f766e;
+  background:rgba(15,118,110,.14);
+}
+.gliax-r195-visual .r195-zone-guide.is-overflow{
+  border-color:#b42318;
+  background:rgba(180,35,24,.18);
+}
+.gliax-r195-visual .gliax-r195-tower.has-top-fall .gliax-r195-block.base{
+  transform:translate(0,0) rotate(0deg);
+}
+.gliax-r195-visual .gliax-r195-tower.has-top-fall.animate-fall .gliax-r195-block.base{
+  animation:none;
+}
+.gliax-r195-visual .r195-group-label{
+  margin:2px 0 -4px;
+  font-size:.78rem;
+  font-weight:750;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--r195-muted);
+}
 .gliax-r195-visual .gliax-r195-palette{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:.5rem;
+}
+.gliax-r195-visual .gliax-r195-palette.is-four{
+  grid-template-columns:repeat(2,minmax(0,1fr));
 }
 .gliax-r195-visual .gliax-r195-base-option{
   display:flex;
@@ -509,12 +564,33 @@
   align-items:center;
   justify-content:center;
   gap:6px;
-  min-height:56px;
-  padding:.45rem .3rem;
-  font-size:.88rem;
+  min-height:54px;
+  padding:.42rem .3rem;
+  font-size:.86rem;
   font-weight:650;
   background:#ffffff;
   border-color:var(--r195-rule);
+}
+.gliax-r195-visual .gliax-r195-order-group{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.5rem;
+}
+.gliax-r195-visual .gliax-r195-order-option{
+  min-height:46px;
+  padding:.45rem .55rem;
+  font-size:.84rem;
+  font-weight:650;
+  line-height:1.25;
+  text-align:center;
+  background:#ffffff;
+  color:var(--r195-ink);
+  border-color:var(--r195-rule);
+}
+.gliax-r195-visual .gliax-r195-order-option[aria-pressed="true"]{
+  border-color:#19243a;
+  background:#19243a;
+  color:#ffffff;
 }
 .gliax-r195-visual .r195-base-swatch{
   display:block;
@@ -544,15 +620,18 @@
   .gliax-r195-visual .gliax-r195-tower-stage{min-height:255px;padding-bottom:14%}
   .gliax-r195-visual .gliax-r195-block{height:40px}
   .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.base{transform:translate(-34px,0) rotate(-5deg)}
+  .gliax-r195-visual .gliax-r195-tower.has-top-fall .gliax-r195-block.base{transform:translate(0,0) rotate(0deg)}
   .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.middle{transform:translate(12px,28px) rotate(20deg)}
   .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.top{transform:translate(62px,50px) rotate(66deg)}
   .gliax-r195-visual .gliax-r195-base-option{font-size:.82rem;padding:.4rem .2rem}
+  .gliax-r195-visual .gliax-r195-order-option{font-size:.82rem}
 }
 
 @media (prefers-reduced-motion:reduce){
   .gliax-r195-visual .gliax-r195-tower,
   .gliax-r195-visual .gliax-r195-block,
   .gliax-r195-visual .r195-tower-shadow,
+  .gliax-r195-visual .r195-zone-guide,
   .gliax-r195-visual .r195-placed-chair,
   .gliax-r195-visual .gliax-r195-cell{
     animation:none!important;
@@ -565,5 +644,6 @@
   .gliax-r195-visual .gliax-r195-tower-stage{background-image:none}
   .gliax-r195-visual .gliax-r195-cell[data-selected="true"],
   .gliax-r195-visual .gliax-r195-cell[data-route="true"]{border-style:double;border-width:4px}
-  .gliax-r195-visual .gliax-r195-base-option[aria-pressed="true"]{border:3px double Highlight}
+  .gliax-r195-visual .gliax-r195-base-option[aria-pressed="true"],
+  .gliax-r195-visual .gliax-r195-order-option[aria-pressed="true"]{border:3px double Highlight}
 }

@@ -196,7 +196,7 @@
 #appShell[data-design] #exercise .exercise-meta-footer .daily-usage{margin:0}
 #appShell[data-design] #exercise .exercise-meta-footer .bank-size-hint{font-size:.72rem}
 #appShell[data-design] #exercise .exercise-meta-footer .mini-score{padding:3px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent-dark)}
-#appShell[data-design] .language-topic{background:#FFF0EE!important;color:#8F3932!important;border-left:4px solid #FF7468!important;border-radius:8px}
+#appShell[data-design] .language-topic{background:#FFF0EE!important;color:#8F3932!important;border-left:0!important;border-radius:8px}
 #appShell[data-design] #exerciseVisual .reading-passage:not(:has(.practice-document)){background:#FBF9F7!important;border:1px solid #E6DCD5;border-left:4px solid #FF7468!important;border-radius:13px;color:var(--ink)}
 #appShell[data-design] #exerciseVisual .reading-passage:not(:has(.practice-document))>.stimulus-caption{color:#8F3932}
 #appShell[data-design] .memory-recall-context{margin:18px 0;padding:16px 20px;border:1px solid #F2D8D4;border-left:4px solid #FF7468;border-radius:12px;background:#FFF7F5;color:var(--ink)}

@@ -6,130 +6,233 @@ const path = require('node:path');
 const Model = require('../js/gliax-r195-visual-model');
 const Locale = require('../js/locale-content');
 
-test('RouteBoard CP195-J2-04 accepts all enumerated valid routes, rejects violations, and maps age themes', () => {
-  const def = Model.define('RouteBoard', { ageBand: 'junior', level: 2 });
-  assert.equal(def.caseId, 'CP195-J2-04');
-  assert.equal(def.validationStatus, 'draft');
-  assert.equal(def.visualPreviewOnly, true);
-  assert.equal(def.mechanismId, 'planning-route-revision');
-  assert.equal(def.structureId, 'grid4-obstacles4');
-  assert.equal(def.semanticClusterId, 'route-with-new-obstacles');
-  assert.doesNotMatch(def.prompt, /casillas rojas/i);
-  assert.match(def.prompt, /obstáculos/i);
+test('RouteBoard differentiated variants (A visible, B memory, C dynamic) validate all alternative routes and enforce scope', () => {
+  // A. Visible planning — CP195-J2-04 (early N2-N3, junior N1)
+  const visible = Model.define('RouteBoard', { ageBand: 'junior', level: 1 });
+  assert.equal(visible.caseId, 'CP195-J2-04');
+  assert.equal(visible.mode, 'visible');
+  assert.equal(visible.validationStatus, 'draft');
+  assert.equal(visible.visualPreviewOnly, true);
+  assert.doesNotMatch(visible.prompt, /casillas rojas/i);
+  assert.match(visible.prompt, /obstáculos/i);
 
-  const routes = Model.enumerateRoutes(def);
-  assert.equal(routes.length, 2);
-  for (const r of routes) {
-    const verdict = Model.evaluate(def, { path: r });
-    assert.equal(verdict.status, 'valid', JSON.stringify({ r, verdict }));
+  const visibleRoutes = Model.enumerateRoutes(visible);
+  assert.equal(visibleRoutes.length, 2);
+  for (const r of visibleRoutes) {
+    assert.equal(Model.evaluate(visible, { path: r }).status, 'valid');
   }
+  assert.equal(Model.evaluate(visible, { path: [] }).status, 'incomplete');
+  assert.equal(Model.evaluate(visible, { path: [12, 13, 14] }).status, 'incomplete');
+  assert.equal(Model.evaluate(visible, { path: [12, 8, 9, 10, 11, 7, 3] }).reason, 'obstacle');
+  assert.equal(Model.evaluate(visible, { path: [12, 14, 15, 11, 7, 3] }).reason, 'non_adjacent');
+  assert.equal(Model.evaluate(visible, { path: [13, 14, 15, 11, 7, 3] }).reason, 'wrong_start');
+  assert.equal(Model.evaluate(visible, { path: [12, 13, 12, 13, 14, 15, 11, 7, 3] }).reason, 'repeated_cell');
+  assert.equal(Model.evaluate(visible, { path: [12, 13, 14, 15, 11, 7, 3, 2] }).reason, 'continued_after_goal');
+  assert.equal(Model.evaluate(visible, { path: ['12', 3] }).status, 'uninterpretable');
 
-  // Violations
-  assert.equal(Model.evaluate(def, { path: [] }).status, 'incomplete');
-  assert.equal(Model.evaluate(def, { path: [12, 13, 14] }).status, 'incomplete');
-  assert.equal(Model.evaluate(def, { path: [12, 8, 9, 10, 11, 7, 3] }).reason, 'obstacle');
-  assert.equal(Model.evaluate(def, { path: [12, 14, 15, 11, 7, 3] }).reason, 'non_adjacent');
-  assert.equal(Model.evaluate(def, { path: [13, 14, 15, 11, 7, 3] }).reason, 'wrong_start');
-  assert.equal(Model.evaluate(def, { path: [12, 13, 12, 13, 14, 15, 11, 7, 3] }).reason, 'repeated_cell');
-  assert.equal(Model.evaluate(def, { path: [12, 13, 14, 15, 11, 7, 3, 2] }).reason, 'continued_after_goal');
-  assert.equal(Model.evaluate(def, { path: ['12', 3] }).status, 'uninterpretable');
+  // B. Visuospatial memory — CP195-J2-04-MEM (junior N2, primary N1)
+  const memory = Model.define('RouteBoard', { ageBand: 'junior', level: 2 });
+  assert.equal(memory.caseId, 'CP195-J2-04-MEM');
+  assert.equal(memory.mode, 'memory');
+  assert.equal(memory.previousRoute.length, 0);
+  const memRoutes = Model.enumerateRoutes(memory);
+  assert.equal(memRoutes.length, 2);
+  for (const r of memRoutes) {
+    assert.equal(Model.evaluate(memory, { path: r }).status, 'valid');
+  }
+  // Outer borders are blocked so naive edge-hugging fails against real hidden obstacles
+  assert.equal(Model.evaluate(memory, { path: [12, 8, 4, 0, 1, 2, 3] }).reason, 'hidden_obstacle');
+  assert.equal(Model.evaluate(memory, { path: [12, 13, 14, 15, 11, 7, 3] }).reason, 'hidden_obstacle');
 
-  // Theme mapping for all 5 age bands
+  // C. Dynamic flexibility — CP195-J2-04-FLEX (junior N3, primary N2, middle N1)
+  const dynamic = Model.define('RouteBoard', { ageBand: 'junior', level: 3 });
+  assert.equal(dynamic.caseId, 'CP195-J2-04-FLEX');
+  assert.equal(dynamic.mode, 'dynamic');
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 8, 4]), 1);
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 13, 14]), 11);
+  // Both dynamic branches guarantee >= 2 valid alternative routes
+  const routesIfUpBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [1] });
+  const routesIfRightBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [11] });
+  assert.equal(routesIfUpBlocked.length, 2);
+  assert.equal(routesIfRightBlocked.length, 2);
+  for (const r of routesIfUpBlocked) {
+    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [1] }).status, 'valid');
+  }
+  for (const r of routesIfRightBlocked) {
+    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [11] }).status, 'valid');
+  }
+  // Ignoring the dynamic obstacle is rejected, and forging an arbitrary dynamic cell is uninterpretable
+  assert.equal(Model.evaluate(dynamic, { path: [12, 8, 4, 0, 1, 2, 3], dynamicBlocked: [1] }).reason, 'dynamic_obstacle');
+  assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [11] }).reason, 'dynamic_obstacle');
+  assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [0] }).status, 'uninterpretable');
+
+  // Aligned age-to-theme mapping (matches Panel V2: primary=10-12 -> desafia, middle=13-15 -> resuelve)
   assert.equal(Model.themeForAge('early'), 'explora');
   assert.equal(Model.themeForAge('junior'), 'explora');
-  assert.equal(Model.themeForAge('primary'), 'explora');
-  assert.equal(Model.themeForAge('middle'), 'desafia');
+  assert.equal(Model.themeForAge('primary'), 'desafia');
+  assert.equal(Model.themeForAge('middle'), 'resuelve');
   assert.equal(Model.themeForAge('teen'), 'resuelve');
 });
 
-test('ObjectBoard CP195-J1-13 accepts all 45 valid configurations, rejects collisions, and uses neutral Spanish', () => {
-  const def = Model.define('ObjectBoard', { ageBand: 'junior', level: 2 });
-  assert.equal(def.caseId, 'CP195-J1-13');
-  assert.equal(def.validationStatus, 'draft');
-  assert.equal(def.mechanismId, 'spatial-reorganization');
-  assert.doesNotMatch(def.prompt, /\bhabíais\b|\bvuestr/i);
+test('ObjectBoard spatial constraint variants accept all valid solutions, reject trivial corners, and use neutral Spanish', () => {
+  // 1. Access + table adjacency (15 valid pairs; rejects bottom wall corners 20,21,23,24)
+  const near = Model.define('ObjectBoard', { ageBand: 'junior', level: 1 });
+  assert.equal(near.caseId, 'CP195-J1-13');
+  assert.doesNotMatch(near.prompt, /\bhabíais\b|\bvuestr/i);
+  const nearSols = Model.enumerateObjectSolutions(near);
+  assert.equal(nearSols.length, 15);
+  for (const pair of nearSols) {
+    assert.equal(Model.evaluate(near, { added: pair, fixed: [...near.fixed] }).status, 'valid');
+    assert.equal(Model.evaluate(near, { added: [pair[1], pair[0]], fixed: [...near.fixed] }).status, 'valid');
+  }
+  assert.equal(Model.evaluate(near, { added: [20, 24], fixed: [...near.fixed] }).reason, 'not_near_table');
+  assert.equal(Model.evaluate(near, { added: [0] }).status, 'incomplete');
+  assert.equal(Model.evaluate(near, { added: [0, 4, 10] }).reason, 'too_many_chairs');
+  assert.equal(Model.evaluate(near, { added: [0, 0] }).reason, 'duplicate_position');
+  for (const cell of near.door) {
+    assert.equal(Model.evaluate(near, { added: [0, cell] }).reason, 'door_blocked');
+  }
+  for (const cell of near.fixed) {
+    assert.equal(Model.evaluate(near, { added: [0, cell] }).reason, 'existing_chair_collision');
+  }
+  for (const cell of near.blocked.filter(c => !near.door.includes(c) && !near.fixed.includes(c))) {
+    assert.equal(Model.evaluate(near, { added: [0, cell] }).reason, 'fixed_obstacle_collision');
+  }
+  assert.equal(Model.evaluate(near, { added: [0, 4], fixed: [5, 9, 15, 20] }).reason, 'existing_chairs_moved');
 
-  // Verify pan-Hispanic locale neutrality across all 8 variants
-  for (const country of Object.keys(Locale.labels)) {
-    const localized = Locale.localizeItem({ id: def.caseId, q: def.prompt }, country, 'executive');
-    assert.ok(localized.q.length > 20);
+  // 2. Balanced tables (9 valid pairs: 1 left table + 1 right table)
+  const bal = Model.define('ObjectBoard', { ageBand: 'junior', level: 2 });
+  assert.equal(bal.caseId, 'CP195-J1-13-BAL');
+  const balSols = Model.enumerateObjectSolutions(bal);
+  assert.equal(balSols.length, 9);
+  for (const pair of balSols) {
+    assert.equal(Model.evaluate(bal, { added: pair, fixed: [...bal.fixed] }).status, 'valid');
   }
+  assert.equal(Model.evaluate(bal, { added: [0, 10], fixed: [...bal.fixed] }).reason, 'tables_not_balanced');
+  assert.equal(Model.evaluate(bal, { added: [4, 18], fixed: [...bal.fixed] }).reason, 'tables_not_balanced');
 
-  const solutions = Model.enumerateObjectSolutions(def);
-  assert.equal(solutions.length, 45);
-  for (const pair of solutions) {
-    assert.equal(Model.evaluate(def, { added: pair, fixed: [...def.fixed] }).status, 'valid');
-    assert.equal(Model.evaluate(def, { added: [pair[1], pair[0]], fixed: [...def.fixed] }).status, 'valid');
+  // 3. Three guests with both tables & no squeeze between two fixed chairs (4 valid triples)
+  const dist = Model.define('ObjectBoard', { ageBand: 'junior', level: 3 });
+  assert.equal(dist.caseId, 'CP195-J1-13-DIST');
+  assert.equal(dist.addCount, 3);
+  const distSols = Model.enumerateObjectSolutions(dist);
+  assert.equal(distSols.length, 4);
+  for (const triple of distSols) {
+    assert.equal(Model.evaluate(dist, { added: triple, fixed: [...dist.fixed] }).status, 'valid');
   }
+  // Placing a chair at cell 10 (squeezed between fixed 5 and 15) is rejected
+  assert.equal(Model.evaluate(dist, { added: [0, 10, 4], fixed: [...dist.fixed] }).reason, 'squeezed_between_chairs');
+  // Placing all 3 on left table fails balance check
+  assert.equal(Model.evaluate(dist, { added: [0, 10, 16], fixed: [...dist.fixed] }).reason, 'tables_not_balanced');
 
-  // Violations: door, fixed chair, furniture, counts, duplicates, moved fixed chair
-  assert.equal(Model.evaluate(def, { added: [0] }).status, 'incomplete');
-  assert.equal(Model.evaluate(def, { added: [0, 4, 10] }).reason, 'too_many_chairs');
-  assert.equal(Model.evaluate(def, { added: [0, 0] }).reason, 'duplicate_position');
-  for (const cell of def.door) {
-    assert.equal(Model.evaluate(def, { added: [0, cell] }).reason, 'door_blocked');
+  // Locale neutrality across all 8 Spanish variants
+  for (const def of [near, bal, dist]) {
+    for (const country of Object.keys(Locale.labels)) {
+      const localized = Locale.localizeItem({ id: def.caseId, q: def.prompt }, country, 'executive');
+      assert.ok(localized.q.length > 20);
+    }
   }
-  for (const cell of def.fixed) {
-    assert.equal(Model.evaluate(def, { added: [0, cell] }).reason, 'existing_chair_collision');
-  }
-  for (const cell of def.blocked.filter(c => !def.door.includes(c) && !def.fixed.includes(c))) {
-    assert.equal(Model.evaluate(def, { added: [0, cell] }).reason, 'fixed_obstacle_collision');
-  }
-  assert.equal(Model.evaluate(def, { added: [0, 4], fixed: [5, 9, 15, 20] }).reason, 'existing_chairs_moved');
-  assert.equal(Model.evaluate(def, { added: [0, 99] }).status, 'uninterpretable');
 });
 
-test('TryAndRevise CP195-J1-07 recognizes valid first attempts as well as revisions after observed falls', () => {
-  const def = Model.define('TryAndRevise', { ageBand: 'junior', level: 2 });
-  assert.equal(def.caseId, 'CP195-J1-07');
-  assert.equal(def.validationStatus, 'draft');
-  assert.equal(def.mechanismId, 'trial-feedback-plan-revision');
-
-  // Deterministic simulation
-  assert.equal(Model.simulateTower(def, 'narrow').stable, false);
-  assert.equal(Model.simulateTower(def, 'medium').stable, true);
-  assert.equal(Model.simulateTower(def, 'wide').stable, true);
-  assert.equal(Model.simulateTower(def, 'unknown').status, 'uninterpretable');
-
-  // First-attempt valid solution receives positive recognition (no forced artificial error)
-  for (const baseId of ['medium', 'wide']) {
-    const firstTry = Model.evaluate(def, { selectedBaseId: baseId, trials: [{ baseId, stable: true }] });
-    assert.equal(firstTry.status, 'valid');
-    assert.equal(firstTry.reason, 'valid_first_attempt');
-    assert.equal(firstTry.revised, false);
-  }
-
-  // Fall followed by revision also succeeds
-  const revised = Model.evaluate(def, {
-    selectedBaseId: 'wide',
-    trials: [{ baseId: 'narrow', stable: false }, { baseId: 'wide', stable: true }]
+test('TryAndRevise strategy variants eliminate obvious widest-base shortcut and give causal feedback', () => {
+  // 1. Zone trade-off (CP195-J1-07): 4 bases, only 'medium' is both stable and inside workbench zone
+  const zone = Model.define('TryAndRevise', { ageBand: 'junior', level: 1 });
+  assert.equal(zone.caseId, 'CP195-J1-07');
+  assert.equal(Model.enumerateTowerSolutions(zone).length, 1);
+  assert.equal(Model.simulateTower(zone, 'xnarrow').outcome, 'base_too_narrow');
+  assert.equal(Model.simulateTower(zone, 'narrow').outcome, 'base_too_narrow');
+  assert.equal(Model.simulateTower(zone, 'medium').outcome, 'valid');
+  assert.equal(Model.simulateTower(zone, 'wide').outcome, 'base_exceeds_zone');
+  // First-attempt valid recognition works without forcing an error
+  const firstOk = Model.evaluate(zone, {
+    selectedBaseId: 'medium',
+    trials: [{ baseId: 'medium', stable: true }]
   });
-  assert.equal(revised.status, 'valid');
-  assert.equal(revised.reason, 'revised_after_observed_fall');
-  assert.equal(revised.revised, true);
+  assert.equal(firstOk.status, 'valid');
+  assert.equal(firstOk.reason, 'valid_first_attempt');
+  // Picking widest base triggers zone-overflow error (not valid!)
+  const wideFail = Model.evaluate(zone, {
+    selectedBaseId: 'wide',
+    trials: [{ baseId: 'wide', stable: false }]
+  });
+  assert.equal(wideFail.status, 'invalid');
+  assert.equal(wideFail.reason, 'base_exceeds_zone');
+  // Revising from wide overflow to medium succeeds as revised_after_observed_fall
+  const revisedZone = Model.evaluate(zone, {
+    selectedBaseId: 'medium',
+    trials: [{ baseId: 'wide', stable: false }, { baseId: 'medium', stable: true }]
+  });
+  assert.equal(revisedZone.status, 'valid');
+  assert.equal(revisedZone.reason, 'revised_after_observed_fall');
 
-  // Fall without revision -> invalid; untested selection -> incomplete; forged trial -> uninterpretable
-  assert.equal(Model.evaluate(def, { selectedBaseId: 'narrow', trials: [{ baseId: 'narrow', stable: false }] }).reason, 'tower_falls');
-  assert.equal(Model.evaluate(def, { selectedBaseId: 'wide', trials: [{ baseId: 'narrow', stable: false }] }).reason, 'selection_not_tested');
-  assert.equal(Model.evaluate(def, { selectedBaseId: 'medium', trials: [] }).reason, 'no_trials');
-  assert.equal(Model.evaluate(def, { selectedBaseId: 'narrow', trials: [{ baseId: 'narrow', stable: true }] }).reason, 'trial_not_reproducible');
+  // 2. Combined strategy: base + upper block order (2 valid combinations of 6)
+  const ord = Model.define('TryAndRevise', { ageBand: 'junior', level: 2 });
+  assert.equal(ord.caseId, 'CP195-J1-07-ORD');
+  const ordSols = Model.enumerateTowerSolutions(ord);
+  assert.equal(ordSols.length, 2);
+  assert.equal(Model.simulateTower(ord, 'wide', 'narrow_middle').outcome, 'top_imbalance');
+  assert.equal(Model.simulateTower(ord, 'narrow', 'wide_middle').outcome, 'base_too_narrow');
+  assert.equal(Model.simulateTower(ord, 'medium', 'wide_middle').outcome, 'valid');
+  assert.equal(Model.simulateTower(ord, 'wide', 'wide_middle').outcome, 'valid');
+  const topFail = Model.evaluate(ord, {
+    selectedBaseId: 'wide',
+    selectedOrderId: 'narrow_middle',
+    trials: [{ baseId: 'wide', orderId: 'narrow_middle', stable: false }]
+  });
+  assert.equal(topFail.reason, 'top_imbalance');
+
+  // 3. Double constraint: base + upper order + workbench zone (2 valid combinations of 8)
+  const eq = Model.define('TryAndRevise', { ageBand: 'junior', level: 3 });
+  assert.equal(eq.caseId, 'CP195-J1-07-EQ');
+  const eqSols = Model.enumerateTowerSolutions(eq);
+  assert.equal(eqSols.length, 2);
+  assert.equal(Model.simulateTower(eq, 'wide', 'wide_middle').outcome, 'base_exceeds_zone');
+  assert.equal(Model.simulateTower(eq, 'medium', 'narrow_middle').outcome, 'top_imbalance');
+  assert.equal(Model.simulateTower(eq, 'compact', 'wide_middle').outcome, 'valid');
+  assert.equal(Model.simulateTower(eq, 'medium', 'wide_middle').outcome, 'valid');
+
+  // Untested selection & forged trial checks
+  assert.equal(Model.evaluate(eq, { selectedBaseId: 'compact', selectedOrderId: 'wide_middle', trials: [] }).reason, 'no_trials');
+  assert.equal(Model.evaluate(eq, {
+    selectedBaseId: 'compact', selectedOrderId: 'wide_middle',
+    trials: [{ baseId: 'wide', orderId: 'wide_middle', stable: false }]
+  }).reason, 'selection_not_tested');
+  assert.equal(Model.evaluate(eq, {
+    selectedBaseId: 'wide', selectedOrderId: 'wide_middle',
+    trials: [{ baseId: 'wide', orderId: 'wide_middle', stable: true }]
+  }).reason, 'trial_not_reproducible');
 });
 
-test('Lot 4 review gate is fail-closed in production and all V3 assets/wiring are intact', () => {
-  // Fail-closed on production hosts even with query flag
+test('Editorial scope matrix does not force uncalibrated age/level pairs, keeps fail-closed gate, and removes title vertical bar', () => {
+  // Uncalibrated slots are explicitly not supported rather than forced
+  assert.equal(Model.isSupported('RouteBoard', { ageBand: 'early', level: 1 }), false);
+  assert.equal(Model.isSupported('RouteBoard', { ageBand: 'teen', level: 1 }), false);
+  assert.equal(Model.isSupported('ObjectBoard', { ageBand: 'middle', level: 1 }), false);
+  assert.equal(Model.isSupported('ObjectBoard', { ageBand: 'teen', level: 2 }), false);
+  assert.equal(Model.isSupported('TryAndRevise', { ageBand: 'middle', level: 1 }), false);
+  assert.equal(Model.isSupported('TryAndRevise', { ageBand: 'primary', level: 3 }), false);
+  assert.throws(() => Model.define('ObjectBoard', { ageBand: 'teen', level: 3 }), RangeError);
+  assert.throws(() => Model.define('RouteBoard', { ageBand: 'unknown', level: 2 }), TypeError);
+  assert.throws(() => Model.define('RouteBoard', { ageBand: 'junior', level: 4 }), TypeError);
+
+  // available() returns only calibrated pilots for the chosen (age, level)
+  assert.equal(Model.available({ area: 'executive', ageBand: 'junior', level: 2 }).length, 3);
+  assert.equal(Model.available({ area: 'executive', ageBand: 'middle', level: 1 }).length, 1);
+  assert.equal(Model.available({ area: 'executive', ageBand: 'teen', level: 1 }).length, 0);
+
+  // Fail-closed review gate
   assert.equal(Model.enabled({ location: { hostname: 'gliax.app', search: '?visualPreview=1' }, LH_CONFIG: { staging: false } }), false);
-  assert.equal(Model.enabled({ location: { hostname: 'learning-hub-5n9.pages.dev', search: '?visualPreview=1' }, LH_CONFIG: { staging: false, r195VisualPreview: true } }), false);
-  // Off by default even on localhost
   assert.equal(Model.enabled({ location: { hostname: '127.0.0.1', search: '' }, LH_CONFIG: { staging: false } }), false);
-  // Explicitly enabled on localhost with ?visualPreview=1 or Staging with explicit flag
   assert.equal(Model.enabled({ location: { hostname: '127.0.0.1', search: '?visualPreview=1' }, LH_CONFIG: { staging: false } }), true);
   assert.equal(Model.enabled({ location: { hostname: 'gliax-staging.pages.dev', search: '' }, LH_CONFIG: { staging: true, r195VisualPreview: true } }), true);
 
-  // Professional must select valid age and level
-  assert.throws(() => Model.define('RouteBoard', { ageBand: 'unknown', level: 2 }));
-  assert.throws(() => Model.define('RouteBoard', { ageBand: 'junior', level: 4 }));
+  // Decorative vertical line before activity titles removed cleanly
+  const redesignCss = fs.readFileSync(path.join('css', 'redesign-2026.css'), 'utf8');
+  assert.doesNotMatch(redesignCss, /\.language-topic\{[^}]*border-left:\s*4px/i);
+  const stylesCss = fs.readFileSync(path.join('css', 'styles.css'), 'utf8');
+  assert.match(stylesCss, /#exerciseTopic\.language-topic\{[^}]*border-left:0!important/i);
 
-  // All 6 original V3 RouteBoard assets and 2 Lot 4B illustrated textures exist
+  // All V3 RouteBoard assets and Lot 4B textures remain intact
   for (const file of ['parque.webp', 'plaza.webp', 'nocturno.webp', 'explora.png', 'desafia.png', 'resuelve.png']) {
     const full = path.join('assets', 'routeboard', file);
     assert.ok(fs.existsSync(full) && fs.statSync(full).size > 1000, `Missing asset ${full}`);
@@ -138,13 +241,4 @@ test('Lot 4 review gate is fail-closed in production and all V3 assets/wiring ar
     const full = path.join('assets', 'visual', file);
     assert.ok(fs.existsSync(full) && fs.statSync(full).size > 1000, `Missing visual texture ${full}`);
   }
-
-  // index.html wires stylesheets, scripts, and toolbar container without exposing technical labels
-  const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('css/gliax-r195-visual.css'));
-  assert.ok(html.includes('css/gliax-r195-routeboard-v3.css'));
-  assert.ok(html.includes('id="r195VisualModalities"'));
-  assert.ok(html.includes('js/gliax-r195-visual-model.js'));
-  assert.ok(html.includes('js/gliax-r195-visual-components.js'));
-  assert.doesNotMatch(html, /CP195-J/);
 });

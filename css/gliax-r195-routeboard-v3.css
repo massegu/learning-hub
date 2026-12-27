@@ -126,6 +126,15 @@
   border-color: var(--field-stroke);
 }
 
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls button[hidden] {
+  display: none !important;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
 .gliax-r195-visual[data-route-theme] .gliax-r195-aside {
   background: #ffffff;
   border: 1px solid var(--rule);
