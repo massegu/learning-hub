@@ -104,7 +104,8 @@
   margin: 0;
 }
 
-#exercise #exerciseVisual:empty {
+#exercise #exerciseVisual:empty,
+#exercise #exerciseOptions:empty {
   display: none;
 }
 

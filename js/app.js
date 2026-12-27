@@ -206,9 +206,10 @@
     };
     recommendation.textContent = messages[proposed.reason] + ' Observaciones válidas: '+proposed.observations+'.';
   }
-  let r192Family = '', r192Session = null, r192Round = null;
+  let r192Family = '', r192Session = null, r192Round = null, r195VisualPilot = '';
   function resetR192Practice(keepSelectionHistory = false) {
     r192Family = '';
+    r195VisualPilot = '';
     if (!keepSelectionHistory) {
       r192Session = null;
       digitalRotation.clear();
@@ -1530,6 +1531,26 @@
     }));
     if(r192Family)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>{if(!button.dataset.r192Family)button.setAttribute('aria-pressed','false');});
     if(focusedMode)localButtons.querySelector(`[data-r192-family="${focusedMode}"]`)?.focus();
+    const visualButtons=$('#r195VisualModalities');
+    const visualPilots=(!guidedSession&&window.GliaxR195VisualModel?.enabled?.(window))
+      ? window.GliaxR195VisualModel.PILOTS.filter(pilot=>pilot.area===subject)
+      : [];
+    if(!visualPilots.some(pilot=>pilot.componentType===r195VisualPilot))r195VisualPilot='';
+    if(visualButtons){
+      const focusedVisual=visualButtons.contains(document.activeElement)?document.activeElement.dataset.r195Visual:null;
+      visualButtons.classList.toggle('hidden',!visualPilots.length);
+      visualButtons.replaceChildren(...visualPilots.map(pilot=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='modality-button';
+        button.dataset.r195Visual=pilot.componentType;
+        button.textContent=pilot.label;
+        button.setAttribute('aria-pressed',String(pilot.componentType===r195VisualPilot));
+        return button;
+      }));
+      if(r195VisualPilot)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>{if(!button.dataset.r195Visual)button.setAttribute('aria-pressed','false');});
+      if(focusedVisual)visualButtons.querySelector(`[data-r195-visual="${focusedVisual}"]`)?.focus();
+    }
     const breadcrumb=$('#exerciseBreadcrumb');
     if(breadcrumb){
       const activeBtn=$$('#exerciseModalities button[aria-pressed="true"]').find(b=>!b.closest('.hidden'));
@@ -1557,6 +1578,7 @@
   $('#exerciseModalities').addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(button&&!button.dataset.r192Family&&button.id!=='r192NewRound'){r192Family='';r192Round=null;}
+    if(button&&!button.dataset.r195Visual){r195VisualPilot='';}
     if(button&&button.id!=='digitalModeButton')digitalOnly=false;
   },true);
   $('#r192Modalities').addEventListener('click',event=>{
@@ -1564,6 +1586,15 @@
     if(!button)return;
     if(r192Family!==button.dataset.r192Family)r192Round=null;
     r192Family=button.dataset.r192Family;
+    r195VisualPilot='';
+    setupExercise();
+  });
+  $('#r195VisualModalities')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-r195-visual]');
+    if(!button)return;
+    r195VisualPilot=button.dataset.r195Visual;
+    r192Family='';
+    r192Round=null;
     setupExercise();
   });
   $('#r193Adaptive').onchange=event=>{
@@ -1795,6 +1826,42 @@
     if(window.ContentPolicy.forProfile(profile))$('#exerciseNext').textContent='Siguiente →';
     setLoading(true);
     try {
+      if(r195VisualPilot){
+        const VisualModel=window.GliaxR195VisualModel,VisualUI=window.GliaxR195Visual;
+        if(!VisualModel?.enabled?.(window)||!VisualUI)throw new Error('La vista previa visual no está habilitada en este entorno.');
+        const age=window.AgeStages.route(profile),level=state.levels[subject]||1;
+        const definition=VisualModel.define(r195VisualPilot,{ageBand:age,level});
+        const meta=VisualModel.PILOTS.find(pilot=>pilot.componentType===r195VisualPilot);
+        counter++;
+        $("#exerciseCounter").textContent=`Ejercicio ${counter}`;
+        $("#exerciseTopic").textContent=meta?.label||'';
+        $("#exerciseTopic").classList.toggle('hidden',!meta?.label);
+        $("#exercisePrompt").textContent=definition.prompt;
+        $("#exerciseOptions").replaceChildren();
+        $("#exerciseOptions").classList.remove('structured-options');
+        $("#exerciseFeedback").textContent='';
+        $("#exerciseFeedback").className='feedback';
+        $("#exerciseNext").classList.add('hidden');
+        const proNote=$("#r192ProfessionalNote");
+        if(proNote){
+          proNote.textContent='Vista de revisión en borrador: no guarda resultados ni modifica el nivel elegido por el profesional.';
+          proNote.classList.remove('hidden');
+        }
+        const mounted=VisualUI.mount({
+          host:$("#exerciseVisual"),
+          definition,
+          embedded:true,
+          routeTheme:definition.componentType==='RouteBoard'?VisualModel.themeForAge(age):null
+        });
+        stopExecuted=()=>{
+          mounted.unmount();
+          if(proNote){
+            proNote.textContent='';
+            proNote.classList.add('hidden');
+          }
+        };
+        return;
+      }
       if(r192Family){
         await pendingObservation;
         await longitudinal.refresh();

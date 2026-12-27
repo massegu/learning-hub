@@ -1,0 +1,364 @@
+/* GLIAX RouteBoard V3 illustrated themes (Explora 6-10, Desafia 11-12, Resuelve 13-18).
+   Decoupled from the standalone lab wrapper so it mounts cleanly inside ActivityShell (#exercise). */
+
+.gliax-r195-visual[data-route-theme] {
+  --obstacle-ink: #871d37;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--frame-radius);
+  padding: clamp(12px, 2.2vw, 24px);
+}
+
+.gliax-r195-visual[data-route-theme="explora"] {
+  --r195-ink: #271d46;
+  --r195-accent: #89216f;
+  --rule: #a38bbc;
+  --surface: #fffaf0;
+  --field: #cbd67b;
+  --field-stroke: #657f36;
+  --empty: #f3edb1;
+  --tile-radius: 12px;
+  --frame-radius: 20px;
+  --tile-gap: 3px;
+  --board-width: 430px;
+  --scene: url("../assets/routeboard/parque.webp");
+  --icon-sheet: url("../assets/routeboard/explora.png");
+  --scene-color: #b6d38e;
+  --scene-trim: #e5e9ba;
+  --tile-gloss: #fff9cb;
+  --active-tile: #e5efd0;
+}
+
+.gliax-r195-visual[data-route-theme="desafia"] {
+  --r195-ink: #143747;
+  --r195-accent: #922465;
+  --rule: #7599a3;
+  --surface: #f9f5fc;
+  --field: #bdabb6;
+  --field-stroke: #796d85;
+  --empty: #f0e2d7;
+  --tile-radius: 6px;
+  --frame-radius: 15px;
+  --tile-gap: 3px;
+  --board-width: 410px;
+  --scene: url("../assets/routeboard/plaza.webp");
+  --icon-sheet: url("../assets/routeboard/desafia.png");
+  --scene-color: #d6bdad;
+  --scene-trim: #e2d6e8;
+  --tile-gloss: #f9f0e7;
+  --active-tile: #f3deee;
+}
+
+.gliax-r195-visual[data-route-theme="resuelve"] {
+  --r195-ink: #1c2a43;
+  --r195-accent: #802958;
+  --rule: #8592aa;
+  --surface: #f2f5fb;
+  --field: #142a44;
+  --field-stroke: #648aa1;
+  --empty: #1b3853;
+  --tile-radius: 3px;
+  --frame-radius: 10px;
+  --tile-gap: 2px;
+  --board-width: 390px;
+  --scene: url("../assets/routeboard/nocturno.webp");
+  --icon-sheet: url("../assets/routeboard/resuelve.png");
+  --scene-color: #10233b;
+  --scene-trim: #afd3df;
+  --tile-gloss: #23465f;
+  --active-tile: #28415c;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.5vw, 28px);
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-feedback {
+  display: flex;
+  align-items: center;
+  min-height: 4.4em;
+  margin: 0;
+  border-color: var(--rule);
+  border-left: 4px solid var(--r195-accent);
+  border-radius: var(--tile-radius);
+  background: #ffffff;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-feedback[data-status="valid"] {
+  background: #e5f4ec;
+  border-color: #34674e;
+  border-left-color: #34674e;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-feedback[data-status="invalid"],
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-feedback[data-status="uninterpretable"] {
+  border-color: var(--obstacle-ink);
+  border-left-color: var(--obstacle-ink);
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls button {
+  padding: .4rem .3rem;
+  font-size: .85rem;
+  line-height: 1.15;
+  border-radius: var(--tile-radius);
+  background: var(--r195-accent);
+  border-color: var(--r195-accent);
+  color: #ffffff;
+}
+
+.gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls .gliax-r195-secondary {
+  background: #ffffff;
+  color: var(--r195-ink);
+  border-color: var(--field-stroke);
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-aside {
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--frame-radius);
+  padding: clamp(12px, 2vw, 20px);
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-path {
+  border-top: 1px solid var(--rule);
+  margin: 6px 0 0;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.gliax-r195-visual[data-route-theme] .route-scenery {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(8px, 2.8vw, 44px);
+  border: 1px solid var(--rule);
+  border-radius: var(--frame-radius);
+  background: var(--scene-color) var(--scene) center / cover no-repeat;
+}
+
+.gliax-r195-visual[data-route-theme] .route-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route {
+  gap: var(--tile-gap);
+  width: 100%;
+  max-width: var(--board-width);
+  padding: clamp(5px, .7vw, 9px);
+  border: 2px solid var(--scene-trim);
+  border-radius: max(var(--tile-radius), 8px);
+  background: var(--field);
+  box-shadow: 0 0 0 1px var(--field-stroke), 0 8px 27px #18233047;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route .gliax-r195-cell {
+  background: linear-gradient(140deg, var(--tile-gloss), var(--empty));
+  border: 1px solid var(--field-stroke);
+  border-radius: var(--tile-radius);
+  font-size: 0;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-obstacle="true"] {
+  background: #f3c4c7;
+  border-color: #a74d59;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-route="true"] {
+  background: var(--active-tile);
+  border-color: var(--field-stroke);
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint="start"] {
+  background: var(--active-tile);
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint="goal"] {
+  background: #fff0ae;
+}
+
+.gliax-r195-visual[data-route-theme="resuelve"] .gliax-r195-route [data-obstacle="true"] {
+  background: #613440;
+  border-color: #ae7482;
+}
+
+.gliax-r195-visual[data-route-theme="resuelve"] .gliax-r195-route [data-endpoint="goal"] {
+  background: #423652;
+  border-color: #a773a7;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-route="true"]:not([data-endpoint])::before,
+.gliax-r195-visual[data-route-theme] .route-key-step::before {
+  content: "";
+  position: relative;
+  z-index: 2;
+  width: 15px;
+  aspect-ratio: 1;
+  border: 3px solid #a70853;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 0 0 2px #fffdf8;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route .is-current {
+  box-shadow: inset 0 0 0 3px #a70853;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint]::before,
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-obstacle="true"]::before,
+.gliax-r195-visual[data-route-theme] .route-key-start::before,
+.gliax-r195-visual[data-route-theme] .route-key-goal::before,
+.gliax-r195-visual[data-route-theme] .route-key-blocked::before {
+  content: "";
+  position: relative;
+  z-index: 2;
+  width: 80%;
+  aspect-ratio: 1;
+  background: var(--icon-sheet) var(--icon-x, 0%) center / 300% 100% no-repeat;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint]::before,
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-obstacle="true"]::before {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint="goal"],
+.gliax-r195-visual[data-route-theme] .route-key-goal {
+  --icon-x: 50%;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-route [data-obstacle="true"],
+.gliax-r195-visual[data-route-theme] .route-key-blocked {
+  --icon-x: 100%;
+}
+
+.gliax-r195-visual[data-route-theme] .route-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.gliax-r195-visual[data-route-theme] .route-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .84rem;
+}
+
+.gliax-r195-visual[data-route-theme] .route-key {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0;
+  border: 1px solid #8990a1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.gliax-r195-visual[data-route-theme] .route-key-start::before,
+.gliax-r195-visual[data-route-theme] .route-key-goal::before,
+.gliax-r195-visual[data-route-theme] .route-key-blocked::before {
+  width: 94%;
+}
+
+.gliax-r195-visual[data-route-theme] .route-key-step::before {
+  width: 12px;
+}
+
+.gliax-r195-visual[data-route-theme] .route-key-previous::before {
+  content: "";
+  width: 15px;
+  border-bottom: 2px dashed #46536a;
+}
+
+.gliax-r195-visual[data-route-theme] .gliax-r195-cell:focus-visible {
+  z-index: 3;
+  outline: 3px solid #09152d;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px #ffffff;
+}
+
+@media (max-width: 760px) {
+  .gliax-r195-visual[data-route-theme] {
+    padding: 10px;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .gliax-r195-visual[data-route-theme] .route-scenery {
+    padding: clamp(7px, 3vw, 16px);
+  }
+  .gliax-r195-visual[data-route-theme] .route-panel {
+    gap: 8px;
+  }
+  .gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-feedback {
+    min-height: 3.4em;
+    padding: .45rem .7rem;
+    font-size: .88rem;
+    line-height: 1.3;
+  }
+  .gliax-r195-visual[data-route-theme] .route-panel .gliax-r195-controls button {
+    font-size: .78rem;
+    padding: .35rem .2rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .gliax-r195-visual[data-route-theme] .route-scenery {
+    background-image: none;
+  }
+  .gliax-r195-visual[data-route-theme] .route-traces {
+    display: none;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route .gliax-r195-cell {
+    font-size: 1.35rem;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route [data-route="true"] {
+    border: 4px double Highlight;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route .is-current {
+    outline: 2px solid Highlight;
+    outline-offset: -8px;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route .is-current:focus-visible {
+    outline-offset: 3px;
+  }
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route [data-endpoint]::before,
+  .gliax-r195-visual[data-route-theme] .gliax-r195-route [data-obstacle="true"]::before,
+  .gliax-r195-visual[data-route-theme] .route-key-start::before,
+  .gliax-r195-visual[data-route-theme] .route-key-goal::before,
+  .gliax-r195-visual[data-route-theme] .route-key-blocked::before {
+    content: none;
+  }
+  .gliax-r195-visual[data-route-theme] .route-key {
+    font-size: 1rem;
+  }
+}
