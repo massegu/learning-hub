@@ -175,12 +175,15 @@ def run_suite(shot_dir=None):
                     page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
                 maybe_shot(page, shot_dir, 'routeboard-resuelve-desktop')
 
-                # 2. ObjectBoard CP195-J1-13 — no pre-disabled cells, evaluates full proposal on Check
+                # 2. ObjectBoard CP195-J1-13 — illustrated 1:1 room, no pre-disabled cells, evaluates full proposal on Check
                 open_pilot(page, 'junior', 'ObjectBoard')
                 saved_obj = page.evaluate('() => __saved.length')
                 req_obj = page.evaluate('() => __requests.length')
                 assert_single_shell_chrome(page, 'Dos invitados más')
+                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'explora')
+                assert page.locator('#exerciseVisual .r195-room-scene-svg').count() == 1
                 assert 'habíais' not in page.locator('#exercisePrompt').inner_text().lower()
+                assert page.locator('#exerciseVisual .gliax-r195-room button').count() == 25
                 assert page.locator('#exerciseVisual .gliax-r195-room button:disabled').count() == 0
                 assert_touch_targets(page, '#exerciseVisual button')
                 assert_no_overflow(page, 'objectboard-1440')
@@ -213,36 +216,38 @@ def run_suite(shot_dir=None):
                 assert page.evaluate('() => __saved.length') == saved_obj
                 assert page.evaluate('() => __requests.length') == req_obj
 
-                # 3. TryAndRevise CP195-J1-07 — initial fallen construction, first-attempt recognition, and revision
+                # 3. TryAndRevise CP195-J1-07 — studio workbench, initial fallen construction, first-attempt recognition, and revision
                 open_pilot(page, 'junior', 'TryAndRevise')
                 saved_tower = page.evaluate('() => __saved.length')
                 req_tower = page.evaluate('() => __requests.length')
                 assert_single_shell_chrome(page, 'Construir una torre')
-                expect(page.locator('#exerciseVisual .gliax-r195-tower')).to_have_class('gliax-r195-tower has-fallen')
+                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'explora')
+                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
                 assert_touch_targets(page, '#exerciseVisual button')
                 assert_no_overflow(page, 'tryandrevise-1440')
+                maybe_shot(page, shot_dir, 'tryandrevise-initial-desktop')
 
                 # First-attempt valid solution (Ancha) gets positive recognition without forced error
                 page.locator('#exerciseVisual [data-base-id="wide"]').click()
                 page.get_by_role('button', name='Probar torre').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-tower')).to_have_class('gliax-r195-tower is-stable')
+                assert page.locator('#exerciseVisual .gliax-r195-tower.is-stable').count() == 1
                 page.get_by_role('button', name='Comprobar revisión').click()
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
-                page.wait_for_timeout(700)
+                page.wait_for_timeout(450)
                 maybe_shot(page, shot_dir, 'tryandrevise-desktop')
 
                 # Reset -> narrow falls -> revise to medium -> stands -> valid
                 page.get_by_role('button', name='Empezar de nuevo').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-tower')).to_have_class('gliax-r195-tower has-fallen')
+                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
                 page.locator('#exerciseVisual [data-base-id="narrow"]').click()
                 page.get_by_role('button', name='Probar torre').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-tower')).to_have_class('gliax-r195-tower has-fallen')
+                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 1
                 page.get_by_role('button', name='Comprobar revisión').click()
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'invalid')
 
                 # Change base resets stale fallen state; must re-test before checking
                 page.locator('#exerciseVisual [data-base-id="medium"]').click()
-                expect(page.locator('#exerciseVisual .gliax-r195-tower')).not_to_have_class('gliax-r195-tower has-fallen')
+                assert page.locator('#exerciseVisual .gliax-r195-tower.has-fallen').count() == 0
                 page.get_by_role('button', name='Comprobar revisión').click()
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'incomplete')
                 page.get_by_role('button', name='Probar torre').click()
@@ -250,6 +255,12 @@ def run_suite(shot_dir=None):
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
                 assert page.evaluate('() => __saved.length') == saved_tower
                 assert page.evaluate('() => __requests.length') == req_tower
+
+                # Verify shared visual theme adaptation on ObjectBoard & TryAndRevise for teen (resuelve)
+                open_pilot(page, 'teen', 'ObjectBoard')
+                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'resuelve')
+                open_pilot(page, 'teen', 'TryAndRevise')
+                expect(page.locator('#exerciseVisual')).to_have_attribute('data-visual-theme', 'resuelve')
 
                 # Professional controls level (1/2/3); performance never alters level
                 set_level(page, 3)
@@ -264,14 +275,16 @@ def run_suite(shot_dir=None):
                 assert page.evaluate('() => __requests.length') == req_after_level
                 assert page.evaluate('async () => (await LearningAPI.listResults("junior")).length') == 0
 
-                # 4. Mobile 390px layout & screenshot checks for all 3 pilots
+                # 4. Mobile 390px layout & screenshot checks for all 3 pilots (and all 3 RouteBoard themes)
                 page.set_viewport_size({'width': 390, 'height': 844})
-                open_pilot(page, 'junior', 'RouteBoard')
-                for cell in (13, 14):
-                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
-                assert_no_overflow(page, 'routeboard-mobile-390')
-                assert_touch_targets(page, '#exerciseVisual button')
-                maybe_shot(page, shot_dir, 'routeboard-explora-mobile')
+                for age, theme in (('junior', 'explora'), ('middle', 'desafia'), ('teen', 'resuelve')):
+                    open_pilot(page, age, 'RouteBoard')
+                    expect(page.locator('#exerciseVisual')).to_have_attribute('data-route-theme', theme)
+                    for cell in (13, 14):
+                        page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                    assert_no_overflow(page, f'routeboard-{theme}-mobile-390')
+                    assert_touch_targets(page, '#exerciseVisual button')
+                    maybe_shot(page, shot_dir, f'routeboard-{theme}-mobile')
 
                 open_pilot(page, 'junior', 'ObjectBoard')
                 page.locator('#exerciseVisual [data-cell="0"]').click()
@@ -288,15 +301,17 @@ def run_suite(shot_dir=None):
                 # 5. Reduced motion & forced-colors accessibility checks
                 page.emulate_media(reduced_motion='reduce', forced_colors='active')
                 open_pilot(page, 'junior', 'TryAndRevise')
-                transition = page.locator('#exerciseVisual .gliax-r195-tower').evaluate('el => getComputedStyle(el).transitionDuration')
-                assert transition in ('0s', '0ms'), transition
+                anim = page.locator('#exerciseVisual .gliax-r195-block.top').evaluate(
+                    'el => [getComputedStyle(el).transitionDuration, getComputedStyle(el).animationName]'
+                )
+                assert anim[0] in ('0s', '0ms') and anim[1] == 'none', anim
                 open_pilot(page, 'junior', 'RouteBoard')
                 assert page.locator('#exerciseVisual [data-obstacle="true"]').first.get_attribute('aria-label').find('obstáculo') >= 0
                 assert page.locator('#exerciseVisual [data-obstacle="true"]').first.inner_text().strip() == '×'
 
                 assert not errors, f'Page errors: {errors}'
                 page.close()
-                print('PASS: Lot 4 visual pilots (RouteBoard V3, ObjectBoard, TryAndRevise) R2 matrix, a11y, zero persistence, 1440px & 390px')
+                print('PASS: Lot 4B visual pilots (RouteBoard V3, ObjectBoard room, TryAndRevise workbench) R2 matrix, a11y, zero persistence, 1440px & 390px')
             finally:
                 browser.close()
     finally:

@@ -129,10 +129,14 @@ test('Lot 4 review gate is fail-closed in production and all V3 assets/wiring ar
   assert.throws(() => Model.define('RouteBoard', { ageBand: 'unknown', level: 2 }));
   assert.throws(() => Model.define('RouteBoard', { ageBand: 'junior', level: 4 }));
 
-  // All 6 original V3 RouteBoard assets exist
+  // All 6 original V3 RouteBoard assets and 2 Lot 4B illustrated textures exist
   for (const file of ['parque.webp', 'plaza.webp', 'nocturno.webp', 'explora.png', 'desafia.png', 'resuelve.png']) {
     const full = path.join('assets', 'routeboard', file);
     assert.ok(fs.existsSync(full) && fs.statSync(full).size > 1000, `Missing asset ${full}`);
+  }
+  for (const file of ['room-floor.webp', 'tower-workbench.webp']) {
+    const full = path.join('assets', 'visual', file);
+    assert.ok(fs.existsSync(full) && fs.statSync(full).size > 1000, `Missing visual texture ${full}`);
   }
 
   // index.html wires stylesheets, scripts, and toolbar container without exposing technical labels

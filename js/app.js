@@ -1847,11 +1847,13 @@
           proNote.textContent='Vista de revisión en borrador: no guarda resultados ni modifica el nivel elegido por el profesional.';
           proNote.classList.remove('hidden');
         }
+        const ageTheme=VisualModel.themeForAge(age);
         const mounted=VisualUI.mount({
           host:$("#exerciseVisual"),
           definition,
           embedded:true,
-          routeTheme:definition.componentType==='RouteBoard'?VisualModel.themeForAge(age):null
+          visualTheme:ageTheme,
+          routeTheme:definition.componentType==='RouteBoard'?ageTheme:null
         });
         stopExecuted=()=>{
           mounted.unmount();

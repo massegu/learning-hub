@@ -104,6 +104,17 @@
   margin: 0;
 }
 
+#exercise .exercise-card:has(.gliax-r195-visual) {
+  gap: 0.7rem;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+}
+
+#exercise .exercise-card:has(.gliax-r195-visual) #exercisePrompt.prompt {
+  font-size: clamp(1.04rem, 1.65vw, 1.24rem);
+  line-height: 1.36;
+  max-width: 72ch;
+}
+
 #exercise #exerciseVisual:empty,
 #exercise #exerciseOptions:empty {
   display: none;

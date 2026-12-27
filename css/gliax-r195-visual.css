@@ -1,38 +1,86 @@
-/* GLIAX R19.5 visual pilots - isolated component namespace. No global overrides. */
+/* GLIAX R19.5 visual pilots — shared illustrated puzzle-game art direction (Lot 4B).
+   Isolated strictly under .gliax-r195-visual; zero global overrides. */
+
 .gliax-r195-visual{
   --r195-ink:#19243a;
-  --r195-accent:#a92587;
-  --r195-pink:#ffe1f1;
-  --r195-yellow:#fef3c7;
+  --r195-accent:#89216f;
+  --r195-accent-hover:#6f195a;
+  --r195-surface:#fffaf0;
+  --r195-rule:#cbb9d3;
+  --r195-panel:#ffffff;
+  --r195-frame-radius:20px;
+  --r195-control-radius:12px;
   --r195-red:#b42318;
   --r195-ok:#0f766e;
-  --r195-ok-bg:#ecfdf5;
+  --r195-ok-bg:#e7f6ef;
   --r195-edge:#cbd5e1;
-  --r195-surface:#ffffff;
+  --r195-stage-overlay:transparent;
+  --r195-wall:#6b4b31;
   color:var(--r195-ink);
   font:inherit;
   max-width:100%;
 }
+
+/* Shared visual themes aligned with RouteBoard V3 (Explora 6-10, Desafia 11-12, Resuelve 13-18) */
+.gliax-r195-visual[data-visual-theme="explora"]{
+  --r195-ink:#271d46;
+  --r195-accent:#89216f;
+  --r195-surface:#fffaf0;
+  --r195-rule:#b8a3cb;
+  --r195-frame-radius:20px;
+  --r195-control-radius:12px;
+  --r195-wall:#6e4c2f;
+  --r195-stage-overlay:linear-gradient(180deg,rgba(255,248,228,.06),rgba(255,248,228,0));
+}
+.gliax-r195-visual[data-visual-theme="desafia"]{
+  --r195-ink:#143747;
+  --r195-accent:#922465;
+  --r195-surface:#f9f5fc;
+  --r195-rule:#8aa5b0;
+  --r195-frame-radius:15px;
+  --r195-control-radius:9px;
+  --r195-wall:#5b4640;
+  --r195-stage-overlay:linear-gradient(180deg,rgba(76,68,108,.11),rgba(76,68,108,.04));
+}
+.gliax-r195-visual[data-visual-theme="resuelve"]{
+  --r195-ink:#1c2a43;
+  --r195-accent:#802958;
+  --r195-surface:#f2f5fb;
+  --r195-rule:#8592aa;
+  --r195-frame-radius:10px;
+  --r195-control-radius:7px;
+  --r195-wall:#293a52;
+  --r195-stage-overlay:linear-gradient(180deg,rgba(16,35,59,.24),rgba(16,35,59,.08));
+}
+
+.gliax-r195-visual[data-visual-theme]:not([data-route-theme]){
+  background:var(--r195-surface);
+  border:1px solid var(--r195-rule);
+  border-radius:var(--r195-frame-radius);
+  padding:clamp(12px,2vw,22px);
+}
+
 .gliax-r195-visual *{box-sizing:border-box}
-.gliax-r195-visual .gliax-r195-prompt{font-size:1rem;line-height:1.55;max-width:75ch}
+.gliax-r195-visual .gliax-r195-prompt{font-size:1rem;line-height:1.5;max-width:75ch}
 .gliax-r195-visual .gliax-r195-meta{font-size:.84rem;color:#475569}
+
 .gliax-r195-visual .gliax-r195-layout{
   display:grid;
-  grid-template-columns:minmax(0,1.25fr) minmax(240px,.95fr);
+  grid-template-columns:minmax(0,1.35fr) minmax(260px,.95fr);
   gap:clamp(14px,2.4vw,26px);
   align-items:start;
 }
 .gliax-r195-visual .r195-side-panel{
   min-width:0;
   display:grid;
-  gap:12px;
+  gap:11px;
 }
 .gliax-r195-visual .gliax-r195-aside{
   min-width:0;
-  background:#f8fafc;
-  border:1px solid #d9e2ec;
-  border-radius:14px;
-  padding:clamp(12px,2vw,18px);
+  background:var(--r195-panel);
+  border:1px solid var(--r195-rule);
+  border-radius:var(--r195-frame-radius);
+  padding:clamp(12px,1.8vw,18px);
   display:grid;
   gap:10px;
 }
@@ -51,7 +99,7 @@
   touch-action:manipulation;
   min-height:44px;
   border:2px solid var(--r195-edge);
-  border-radius:11px;
+  border-radius:var(--r195-control-radius);
   background:#fff;
   color:var(--r195-ink);
 }
@@ -62,147 +110,204 @@
 .gliax-r195-visual .gliax-r195-cell{
   min-width:0;
   aspect-ratio:1/1;
-  min-height:54px;
+  min-height:48px;
   font-size:1.25rem;
   font-weight:650;
   position:relative;
   display:grid;
   place-items:center;
-  padding:4px;
+  padding:0;
   transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
 }
-.gliax-r195-visual .gliax-r195-route [data-obstacle="true"]{background:#ffdae0;border-color:var(--r195-red)}
-.gliax-r195-visual .gliax-r195-route [data-route="true"]{background:var(--r195-pink);border-color:var(--r195-accent)}
-.gliax-r195-visual .gliax-r195-route [data-previous="true"]:not([data-route="true"]){border-style:dashed}
-.gliax-r195-visual .gliax-r195-route .is-current{box-shadow:inset 0 0 0 3px var(--r195-accent)}
 
-/* ObjectBoard (J1-13) coherent GLIAX room layout & clean SVG icons without inadvertent clues */
-.gliax-r195-visual .gliax-r195-room{
-  background:#f1f5f9;
-  border:1.5px solid #cbd5e1;
-  border-radius:16px;
-  padding:10px;
-  max-width:430px;
-}
-.gliax-r195-visual .gliax-r195-room .gliax-r195-cell{
-  background:#ffffff;
-  border:1.5px solid #cbd5e1;
-  border-radius:10px;
-}
-.gliax-r195-visual .gliax-r195-room [data-kind="door"]{
-  background:#fef3c7;
-  border-color:#d97706;
-  border-style:dashed;
-  color:#92400e;
-}
-.gliax-r195-visual .gliax-r195-room [data-kind="furniture"]{
-  background:#e2e8f0;
-  border-color:#94a3b8;
-  color:#475569;
-}
-.gliax-r195-visual .gliax-r195-room [data-kind="fixed"]{
-  background:#e8eef6;
-  border-color:#64748b;
-  color:#19243a;
-}
-.gliax-r195-visual .gliax-r195-room [data-selected="true"]{
-  border-color:var(--r195-accent);
-  box-shadow:inset 0 0 0 3px var(--r195-accent);
-}
-.gliax-r195-visual .gliax-r195-room [data-kind="space"][data-selected="true"]{
-  background:#fdf2f8;
-}
-.gliax-r195-visual .r195-cell-base{
+/* ==========================================================================
+   ObjectBoard (CP195-J1-13) — 1:1 illustrated top-down room over oak parquet
+   ========================================================================== */
+.gliax-r195-visual .r195-room-shell{
   display:grid;
   place-items:center;
   width:100%;
+}
+.gliax-r195-visual .r195-room-frame{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  aspect-ratio:1/1;
+  border-radius:var(--r195-frame-radius);
+  border:9px solid var(--r195-wall);
+  background:#e7cca2 url("../assets/visual/room-floor.webp") center/cover no-repeat;
+  box-shadow:inset 0 0 0 2px rgba(255,248,232,.48),0 12px 28px rgba(25,36,58,.16);
+  overflow:hidden;
+}
+.gliax-r195-visual .r195-room-frame::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--r195-stage-overlay);
+  pointer-events:none;
+  z-index:1;
+}
+.gliax-r195-visual .r195-room-scene{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+}
+.gliax-r195-visual .r195-room-scene-svg{
+  display:block;
+  width:100%;
   height:100%;
 }
-.gliax-r195-visual .r195-obj-icon{
-  width:clamp(22px,5vw,30px);
-  height:clamp(22px,5vw,30px);
+.gliax-r195-visual .gliax-r195-room{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  max-width:none;
+  width:100%;
+  height:100%;
+  gap:0;
+  padding:0;
+  margin:0;
+  grid-template-rows:repeat(5,minmax(0,1fr));
+  background:transparent;
+  border:0;
+  border-radius:0;
 }
-.gliax-r195-visual .r195-new-chair-badge{
+.gliax-r195-visual .gliax-r195-room .r195-room-tile{
+  position:relative;
+  min-height:44px;
+  aspect-ratio:auto;
+  width:100%;
+  height:100%;
+  border:1px solid rgba(41,28,16,.09);
+  border-radius:0;
+  background:transparent;
+  padding:4%;
+}
+/* Uniform hover across all 25 tiles — zero inadvertent clues about valid/invalid spaces */
+.gliax-r195-visual .gliax-r195-room .r195-room-tile:hover{
+  background:rgba(255,250,240,.26);
+  box-shadow:inset 0 0 0 2px rgba(25,36,58,.32);
+}
+.gliax-r195-visual .gliax-r195-room .r195-room-tile:focus-visible{
+  z-index:4;
+  outline:3px solid #09152d;
+  outline-offset:-5px;
+  box-shadow:inset 0 0 0 7px #ffffff;
+}
+.gliax-r195-visual .gliax-r195-room .r195-room-tile[data-selected="true"]{
+  background:rgba(137,33,111,.10);
+  box-shadow:none;
+  z-index:3;
+}
+.gliax-r195-visual .gliax-r195-room .r195-room-tile[data-selected="true"]::after{
+  content:"";
   position:absolute;
   inset:4px;
+  border-radius:11px;
+  border:2.5px solid var(--r195-accent);
+  pointer-events:none;
+}
+.gliax-r195-visual .r195-placed-chair{
   display:grid;
   place-items:center;
-  border-radius:7px;
-  background:rgba(253,242,248,.88);
-  color:#9d174d;
-  border:1.5px solid #a92587;
+  width:92%;
+  height:92%;
+  animation:r195-chair-pop .18s ease-out;
 }
+.gliax-r195-visual .r195-chair-piece{
+  width:100%;
+  height:100%;
+  display:block;
+}
+@keyframes r195-chair-pop{
+  from{transform:scale(.82);opacity:.55}
+  to{transform:scale(1);opacity:1}
+}
+
 .gliax-r195-visual .r195-object-legend{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px 14px;
-  padding:8px 0 0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 10px;
+  padding:10px 0 0;
   margin:0;
   list-style:none;
-  border-top:1px solid #d9e2ec;
+  border-top:1px solid var(--r195-rule);
 }
 .gliax-r195-visual .r195-object-legend li{
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:7px;
   font-size:.84rem;
-  color:#334155;
+  color:var(--r195-ink);
 }
 .gliax-r195-visual .r195-object-key{
   display:inline-grid;
   place-items:center;
-  width:28px;
-  height:28px;
-  border-radius:7px;
-  border:1.5px solid #cbd5e1;
-  background:#fff;
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border-radius:8px;
+  border:1px solid #cbd5e1;
+  background:#fbf7ee;
+  padding:2px;
 }
-.gliax-r195-visual .r195-object-key .r195-obj-icon{width:18px;height:18px}
-.gliax-r195-visual .r195-object-key-fixed{background:#e8eef6;border-color:#64748b;color:#19243a}
-.gliax-r195-visual .r195-object-key-new{background:#fdf2f8;border-color:#a92587;color:#9d174d}
-.gliax-r195-visual .r195-object-key-door{background:#fef3c7;border-color:#d97706;border-style:dashed;color:#92400e}
-.gliax-r195-visual .r195-object-key-furniture{background:#e2e8f0;border-color:#94a3b8;color:#475569}
+.gliax-r195-visual .r195-object-key svg{width:100%;height:100%;display:block}
 
+/* ==========================================================================
+   Shared panel typography, actions & feedback
+   ========================================================================== */
 .gliax-r195-visual .gliax-r195-hint,
 .gliax-r195-visual .gliax-r195-path,
 .gliax-r195-visual .gliax-r195-count,
 .gliax-r195-visual .gliax-r195-outcome{
   margin:0;
-  line-height:1.48;
-  font-size:.94rem;
+  line-height:1.45;
+  font-size:.93rem;
 }
-.gliax-r195-visual .gliax-r195-count{font-weight:600;color:#334155}
+.gliax-r195-visual .gliax-r195-count{font-weight:650;color:var(--r195-ink)}
 .gliax-r195-visual .gliax-r195-controls{
   display:flex;
   flex-wrap:wrap;
-  gap:.55rem;
+  gap:.5rem;
   margin:0;
 }
 .gliax-r195-visual .gliax-r195-controls button{
   padding:.55rem .95rem;
-  font-weight:600;
+  font-weight:650;
   color:#ffffff;
+  background:#19243a;
+  border-color:#19243a;
+  transition:background-color .15s ease,transform .12s ease;
+}
+.gliax-r195-visual .gliax-r195-controls .gliax-r195-accent,
+.gliax-r195-visual .gliax-r195-controls .gliax-r195-primary{
+  background:var(--r195-accent);
+  border-color:var(--r195-accent);
+  color:#ffffff;
+}
+.gliax-r195-visual .gliax-r195-controls .gliax-r195-accent{
   background:#19243a;
   border-color:#19243a;
 }
 .gliax-r195-visual .gliax-r195-controls .gliax-r195-secondary{
   color:var(--r195-ink);
   background:#ffffff;
-  border-color:#94a3b8;
+  border-color:var(--r195-rule);
 }
 .gliax-r195-visual .gliax-r195-feedback{
-  border:1.5px solid #cbd5e1;
-  border-left:4px solid #64748b;
-  border-radius:12px;
-  padding:.75rem 1rem;
+  border:1.5px solid var(--r195-rule);
+  border-left:4px solid var(--r195-accent);
+  border-radius:var(--r195-control-radius);
+  padding:.7rem .95rem;
   margin:0;
-  min-height:3.2rem;
+  min-height:3.6rem;
   display:flex;
   align-items:center;
-  background:#f8fafc;
-  color:#19243a;
+  background:#ffffff;
+  color:var(--r195-ink);
   font-weight:600;
-  line-height:1.42;
+  line-height:1.4;
 }
 .gliax-r195-visual .gliax-r195-feedback[data-status="valid"]{
   border-color:var(--r195-ok);
@@ -224,105 +329,240 @@
   color:#1e3a8a;
 }
 
-/* TryAndRevise (J1-07) visual stage & accessible state badge */
+/* ==========================================================================
+   TryAndRevise (CP195-J1-07) — Studio workbench + beveled blocks + topple physics
+   ========================================================================== */
 .gliax-r195-visual .gliax-r195-tower-stage{
-  min-height:270px;
+  width:100%;
+  aspect-ratio:4/3;
+  min-height:285px;
+  max-height:390px;
   display:flex;
   align-items:flex-end;
   justify-content:center;
   position:relative;
-  background:linear-gradient(180deg,#f8fafc 0%,#eef2f7 100%);
-  border:1.5px solid #d9e2ec;
-  border-radius:16px;
-  padding:52px 16px 38px;
+  background:#ece5d8 url("../assets/visual/tower-workbench.webp") center bottom/cover no-repeat;
+  border:1.5px solid var(--r195-rule);
+  border-radius:var(--r195-frame-radius);
+  padding:54px 16px 14%;
   overflow:hidden;
+  box-shadow:0 10px 26px rgba(25,36,58,.12);
+}
+.gliax-r195-visual .gliax-r195-tower-stage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--r195-stage-overlay);
+  pointer-events:none;
 }
 .gliax-r195-visual .gliax-r195-tower-badge{
   position:absolute;
-  top:12px;
-  left:12px;
-  right:12px;
-  margin:0;
-  padding:.35rem .75rem;
+  top:14px;
+  left:14px;
+  right:14px;
+  width:fit-content;
+  max-width:calc(100% - 28px);
+  margin:0 auto;
+  padding:.38rem 1rem;
   border-radius:999px;
-  font-size:.84rem;
+  font-size:.85rem;
   font-weight:650;
   text-align:center;
-  background:#ffffff;
+  background:rgba(255,255,255,.94);
   border:1px solid #cbd5e1;
-  color:#334155;
+  color:#19243a;
+  box-shadow:0 4px 14px rgba(25,36,58,.11);
+  backdrop-filter:blur(4px);
+  z-index:3;
 }
 .gliax-r195-visual .gliax-r195-tower-badge[data-state="fallen"]{
-  background:#fef2f2;
+  background:rgba(254,242,242,.96);
   border-color:#fca5a5;
   color:#7f1d1d;
 }
 .gliax-r195-visual .gliax-r195-tower-badge[data-state="stable"]{
-  background:#ecfdf5;
+  background:rgba(236,253,245,.96);
   border-color:#6ee7b7;
   color:#064e3b;
 }
+
+.gliax-r195-visual .r195-tower-shadow{
+  position:absolute;
+  bottom:calc(14% - 6px);
+  left:50%;
+  transform:translateX(-50%);
+  width:var(--r195-shadow-w,116px);
+  height:14px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(36,24,14,.36) 0%,rgba(36,24,14,0) 72%);
+  transition:width .25s ease,transform .35s ease,opacity .25s ease;
+  z-index:1;
+  pointer-events:none;
+}
+.gliax-r195-visual .r195-tower-shadow.is-fallen{
+  width:214px;
+  transform:translateX(-40%);
+  opacity:.82;
+}
+.gliax-r195-visual .r195-tower-shadow.is-stable{
+  opacity:1;
+}
+
 .gliax-r195-visual .gliax-r195-tower{
+  position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:2px;
-  transform-origin:50% 96%;
-  transition:transform .6s cubic-bezier(.22,.61,.36,1);
-  z-index:1;
-}
-.gliax-r195-visual .gliax-r195-tower.has-fallen{
-  transform:translate(22px,10px) rotate(62deg);
-}
-.gliax-r195-visual .gliax-r195-tower.is-stable{
-  transform:translate(0,0) rotate(0deg);
+  gap:1px;
+  z-index:2;
 }
 .gliax-r195-visual .gliax-r195-block{
-  height:44px;
-  border:2px solid #19243a;
-  border-radius:8px;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 2px 4px rgba(25,36,58,.12);
+  height:46px;
+  border:2px solid #243047;
+  border-radius:9px;
+  position:relative;
+  transform-origin:50% 100%;
+  transition:width .22s ease,transform .35s cubic-bezier(.22,.61,.36,1);
+  box-shadow:
+    inset 0 6px 0 rgba(255,255,255,.42),
+    inset 0 -6px 0 rgba(25,36,58,.22),
+    0 5px 10px rgba(25,36,58,.18);
 }
-.gliax-r195-visual .gliax-r195-block.top{background:#fde68a}
-.gliax-r195-visual .gliax-r195-block.middle{background:#f5a6c7;width:94px}
-.gliax-r195-visual .gliax-r195-block.base{background:#7ea0d8;transition:width .2s ease}
-.gliax-r195-visual .gliax-r195-ground{
+.gliax-r195-visual .gliax-r195-block::after{
+  content:"";
   position:absolute;
-  height:10px;
-  bottom:26px;
-  left:8%;
-  right:8%;
-  background:#475569;
-  border-radius:10px;
+  inset:6px 8px;
+  border-radius:4px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 10px,transparent 10px 22px);
+  pointer-events:none;
 }
+.gliax-r195-visual .gliax-r195-block.top{
+  background:linear-gradient(180deg,#fce39b 0%,#e5b254 100%);
+}
+.gliax-r195-visual .gliax-r195-block.middle{
+  background:linear-gradient(180deg,#ef99ba 0%,#c95d89 100%);
+  width:94px;
+}
+.gliax-r195-visual .gliax-r195-block.base{
+  background:linear-gradient(180deg,#6c8bc2 0%,#3e5990 100%);
+}
+
+/* Resting fallen state (grounded on oak tabletop, used initially and after fall settles) */
+.gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.base{
+  transform:translate(-44px,0) rotate(-5deg);
+}
+.gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.middle{
+  transform:translate(14px,34px) rotate(22deg);
+}
+.gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.top{
+  transform:translate(74px,64px) rotate(68deg);
+}
+
+/* Live brief multi-block topple animation on failed Probar torre */
+.gliax-r195-visual .gliax-r195-tower.animate-fall .gliax-r195-block.base{
+  animation:r195-base-wobble .62s cubic-bezier(.34,.1,.25,1) forwards;
+}
+.gliax-r195-visual .gliax-r195-tower.animate-fall .gliax-r195-block.middle{
+  animation:r195-mid-topple .62s cubic-bezier(.36,.08,.28,1) forwards;
+}
+.gliax-r195-visual .gliax-r195-tower.animate-fall .gliax-r195-block.top{
+  animation:r195-top-topple .65s cubic-bezier(.36,.08,.28,1) forwards;
+}
+
+/* Crisp gentle settle on stable Probar torre */
+.gliax-r195-visual .gliax-r195-tower.animate-settle .gliax-r195-block{
+  animation:r195-block-settle .34s ease-out;
+}
+
+@keyframes r195-base-wobble{
+  0%{transform:translate(0,0) rotate(0deg)}
+  25%{transform:translate(-8px,0) rotate(-3deg)}
+  55%{transform:translate(-26px,0) rotate(4deg)}
+  100%{transform:translate(-44px,0) rotate(-5deg)}
+}
+@keyframes r195-mid-topple{
+  0%{transform:translate(0,0) rotate(0deg)}
+  28%{transform:translate(8px,-2px) rotate(8deg)}
+  62%{transform:translate(20px,20px) rotate(20deg)}
+  100%{transform:translate(14px,34px) rotate(22deg)}
+}
+@keyframes r195-top-topple{
+  0%{transform:translate(0,0) rotate(0deg)}
+  26%{transform:translate(18px,-5px) rotate(16deg)}
+  60%{transform:translate(56px,38px) rotate(52deg)}
+  100%{transform:translate(74px,64px) rotate(68deg)}
+}
+@keyframes r195-block-settle{
+  0%{transform:translateY(-6px)}
+  65%{transform:translateY(1px)}
+  100%{transform:translateY(0)}
+}
+
 .gliax-r195-visual .gliax-r195-palette{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.45rem;
+  gap:.5rem;
 }
 .gliax-r195-visual .gliax-r195-base-option{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:56px;
   padding:.45rem .3rem;
-  font-size:.9rem;
-  font-weight:600;
+  font-size:.88rem;
+  font-weight:650;
   background:#ffffff;
+  border-color:var(--r195-rule);
+}
+.gliax-r195-visual .r195-base-swatch{
+  display:block;
+  height:11px;
+  border-radius:4px;
+  background:linear-gradient(180deg,#6c8bc2 0%,#3e5990 100%);
+  border:1.5px solid #243047;
 }
 .gliax-r195-visual .gliax-r195-base-option[aria-pressed="true"]{
   border-color:#19243a;
   background:#19243a;
   color:#ffffff;
 }
-
-@media (max-width:760px){
-  .gliax-r195-visual .gliax-r195-layout{grid-template-columns:1fr}
-  .gliax-r195-visual .gliax-r195-cell{min-height:44px}
-  .gliax-r195-visual .gliax-r195-base-option{font-size:.84rem;padding:.45rem .2rem}
+.gliax-r195-visual .gliax-r195-base-option[aria-pressed="true"] .r195-base-swatch{
+  background:linear-gradient(180deg,#f6c8de 0%,#d7689f 100%);
+  border-color:#ffffff;
 }
+
+/* Mobile 390px responsive polish */
+@media (max-width:760px){
+  .gliax-r195-visual[data-visual-theme]:not([data-route-theme]){padding:10px}
+  .gliax-r195-visual .gliax-r195-layout{grid-template-columns:1fr;gap:12px}
+  .gliax-r195-visual .r195-room-frame{border-width:7px}
+  .gliax-r195-visual .gliax-r195-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gliax-r195-visual .gliax-r195-controls .gliax-r195-primary,
+  .gliax-r195-visual .gliax-r195-controls:has(> button:nth-child(2):last-child) > button{grid-column:1/-1}
+  .gliax-r195-visual .gliax-r195-tower-stage{min-height:255px;padding-bottom:14%}
+  .gliax-r195-visual .gliax-r195-block{height:40px}
+  .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.base{transform:translate(-34px,0) rotate(-5deg)}
+  .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.middle{transform:translate(12px,28px) rotate(20deg)}
+  .gliax-r195-visual .gliax-r195-tower.has-fallen .gliax-r195-block.top{transform:translate(62px,50px) rotate(66deg)}
+  .gliax-r195-visual .gliax-r195-base-option{font-size:.82rem;padding:.4rem .2rem}
+}
+
 @media (prefers-reduced-motion:reduce){
   .gliax-r195-visual .gliax-r195-tower,
-  .gliax-r195-visual .gliax-r195-block.base,
-  .gliax-r195-visual .gliax-r195-cell{transition:none!important}
+  .gliax-r195-visual .gliax-r195-block,
+  .gliax-r195-visual .r195-tower-shadow,
+  .gliax-r195-visual .r195-placed-chair,
+  .gliax-r195-visual .gliax-r195-cell{
+    animation:none!important;
+    transition:none!important;
+  }
 }
+
 @media (forced-colors:active){
+  .gliax-r195-visual .r195-room-frame,
+  .gliax-r195-visual .gliax-r195-tower-stage{background-image:none}
   .gliax-r195-visual .gliax-r195-cell[data-selected="true"],
   .gliax-r195-visual .gliax-r195-cell[data-route="true"]{border-style:double;border-width:4px}
   .gliax-r195-visual .gliax-r195-base-option[aria-pressed="true"]{border:3px double Highlight}
