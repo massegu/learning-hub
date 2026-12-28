@@ -14,7 +14,7 @@ on:
       target_sha:
         description: 'Commit SHA exacto (40 hex) aprobado para empaquetar en Staging'
         required: true
-        default: '1554cca00a2b3fe21d620f94d25895720de8ccf6'
+        default: '16eab2943b3c383f8179092b6fcff44bb2512548'
         type: string
 
 permissions:
@@ -27,7 +27,7 @@ concurrency:
 env:
   # Single pinned source of truth for the authorized Staging candidate commit.
   # Update this SHA explicitly when approving future Staging releases.
-  ALLOWED_CANDIDATE_SHA: '1554cca00a2b3fe21d620f94d25895720de8ccf6'
+  ALLOWED_CANDIDATE_SHA: '16eab2943b3c383f8179092b6fcff44bb2512548'
   GLIAX_STAGING_REF: 'wejcfaralctolzxjbcil'
   GLIAX_STAGING_ORIGIN: 'https://gliax-staging.pages.dev'
 
@@ -125,6 +125,9 @@ jobs:
               'js/vendor/docx-8.5.0/index.umd.js',
               '_headers',
               'r193-longitudinal.json',
+              'assets/routeboard/parque.webp',
+              'assets/visual/room-floor.webp',
+              'assets/visual/tower-workbench.webp',
           ]
           for rel in required:
               p = out / rel
@@ -146,7 +149,7 @@ jobs:
               sys.exit('FAIL: Staging config must freeze staging=true and billingEnabled=false')
           if expected_api not in staged_cfg_text:
               sys.exit('FAIL: Staging config does not point to expected Staging Supabase origin')
-          if re.search(r'r195AntiRepetition\s*:\s*true|productionOrigin|"environment"\s*:\s*"production"', staged_cfg_text):
+          if re.search(r'r195AntiRepetition\s*:\s*true|r195VisualPreview\s*:\s*true|productionOrigin|"environment"\s*:\s*"production"', staged_cfg_text):
               sys.exit('FAIL: Production marker or experimental flag found in staged js/config.js')
 
           staged_api_text = (out / 'js/api.js').read_text(encoding='utf-8')
