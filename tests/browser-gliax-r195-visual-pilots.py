@@ -116,7 +116,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base_url = f'http://127.0.0.1:{server.server_address[1]}'
 
-    launch = {'headless': True}
+    launch = {'headless': True, 'args': ['--no-sandbox']}
     if os.environ.get('CHROMIUM_EXECUTABLE'):
         launch['executable_path'] = os.environ['CHROMIUM_EXECUTABLE']
 
@@ -131,6 +131,9 @@ def main():
                 page_off.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
                 page_off.goto(f'{base_url}/', wait_until='networkidle')
                 assert page_off.locator('#r195VisualReviewBanner').is_hidden(), 'Review banner must be hidden without ?visualPreview=1'
+                assert page_off.locator('#visualReviewGallery').is_hidden(), 'Review gallery must be hidden without ?visualPreview=1'
+                assert page_off.evaluate("() => window.GliaxR195VisualModel.enabled({ location: { hostname: 'gliax.app', search: '?visualPreview=1' }, LH_CONFIG: { staging: false } })") is False, 'Preview must stay fail-closed on production host'
+                assert page_off.evaluate("() => window.GliaxR195VisualModel.enabled({ location: { hostname: 'gliax-staging.pages.dev', search: '' }, LH_CONFIG: { staging: true } })") is False, 'Preview must stay fail-closed on normal Staging without query param'
                 # Phase 0: Home V2 shows cognitive areas (executive/attention/memory) for 10-18 profiles
                 for older_age in ('primary', 'middle', 'teen'):
                     workspace(page_off).locator('#profileSelect').select_option(older_age)
@@ -157,10 +160,20 @@ def main():
                 reqs_gallery = page.evaluate('() => window.__requests.length')
                 page.locator('#openVisualReviewGallery').click()
                 expect(page.locator('#visualReviewGallery')).to_be_visible()
+                expected_cases = [
+                    'CP195-J2-04', 'CP195-J2-04-MEM', 'CP195-J2-04-FLEX',
+                    'CP195-J1-13', 'CP195-J1-13-BAL', 'CP195-J1-13-DIST',
+                    'CP195-J1-07', 'CP195-J1-07-ORD', 'CP195-J1-07-EQ',
+                ]
                 assert page.locator('#visualGalleryGroups .r195-gallery-item').count() == 9, 'Gallery must expose all 9 draft variants'
                 assert_no_overflow(page, 'Visual review gallery desktop')
-                page.locator('#visualGalleryGroups [data-gallery-case="CP195-J1-13-DIST"]').click()
-                expect(page.locator('#visualReviewHost')).to_have_attribute('data-visual-case', 'CP195-J1-13-DIST')
+                for case_id in expected_cases:
+                    btn = page.locator(f'#visualGalleryGroups [data-gallery-case="{case_id}"]')
+                    btn.click()
+                    expect(btn).to_have_attribute('aria-pressed', 'true')
+                    expect(page.locator('#visualReviewHost')).to_have_attribute('data-visual-case', case_id)
+                    assert page.locator('#visualReviewHost.gliax-r195-visual .gliax-r195-controls button').count() >= 2, f'Visual board controls did not mount for {case_id}'
+                    assert page.locator('#visualReviewHost .gliax-r195-feedback').count() == 1, f'Visual board feedback did not mount for {case_id}'
                 page.locator('#visualReviewGallery [data-gallery-theme="resuelve"]').click()
                 expect(page.locator('#visualReviewHost')).to_have_attribute('data-visual-theme', 'resuelve')
                 page.locator('#visualGalleryGroups [data-gallery-case="CP195-J2-04-FLEX"]').click()

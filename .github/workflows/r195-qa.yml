@@ -76,6 +76,8 @@ jobs:
         run: python tests/browser-privacy.py
       - name: Browser - full cognitive family navigation
         run: python tests/browser-cognitive-families.py
+      - name: Browser - R19.5 visual pilots and private preview gallery
+        run: python tests/browser-gliax-r195-visual-pilots.py
       - name: Verify flag remains off in checked-out source
         run: |
           node - <<'NODE'
