@@ -14,7 +14,7 @@ on:
       target_sha:
         description: 'Commit SHA exacto (40 hex) aprobado para empaquetar en Staging'
         required: true
-        default: '16eab2943b3c383f8179092b6fcff44bb2512548'
+        default: '4e820cdb069ee80ef1ed877bc4891766dd8c3599'
         type: string
 
 permissions:
@@ -27,7 +27,7 @@ concurrency:
 env:
   # Single pinned source of truth for the authorized Staging candidate commit.
   # Update this SHA explicitly when approving future Staging releases.
-  ALLOWED_CANDIDATE_SHA: '16eab2943b3c383f8179092b6fcff44bb2512548'
+  ALLOWED_CANDIDATE_SHA: '4e820cdb069ee80ef1ed877bc4891766dd8c3599'
   GLIAX_STAGING_REF: 'wejcfaralctolzxjbcil'
   GLIAX_STAGING_ORIGIN: 'https://gliax-staging.pages.dev'
 
@@ -128,11 +128,34 @@ jobs:
               'assets/routeboard/parque.webp',
               'assets/visual/room-floor.webp',
               'assets/visual/tower-workbench.webp',
+              'js/gliax-r195-visual-model.js',
+              'js/gliax-r195-visual-components.js',
+              'css/gliax-r195-visual.css',
+              'css/gliax-r195-routeboard-v3.css',
           ]
           for rel in required:
               p = out / rel
               if not p.is_file() or p.is_symlink():
                   sys.exit(f'FAIL: missing required Staging file {rel}')
+
+          # Verify Phase 0 visual review gallery, 9 draft pilots, fail-closed gate, and navigation fixes
+          staged_html = (out / 'index.html').read_text(encoding='utf-8')
+          if 'id="r195VisualReviewBanner"' not in staged_html or 'id="visualReviewGallery"' not in staged_html:
+              sys.exit('FAIL: Phase 0 visual review gallery markup missing in staged index.html')
+          staged_app = (out / 'js/app.js').read_text(encoding='utf-8')
+          if 'orderedAreas(ageData().subjects)' not in staged_app or '{professional:true}' not in staged_app:
+              sys.exit('FAIL: Phase 0 home ordering or docx professional export missing in staged js/app.js')
+          staged_visual = (out / 'js/gliax-r195-visual-model.js').read_text(encoding='utf-8')
+          expected_pilots = (
+              'CP195-J2-04', 'CP195-J2-04-MEM', 'CP195-J2-04-FLEX',
+              'CP195-J1-13', 'CP195-J1-13-BAL', 'CP195-J1-13-DIST',
+              'CP195-J1-07', 'CP195-J1-07-ORD', 'CP195-J1-07-EQ',
+          )
+          missing_pilots = [pid for pid in expected_pilots if pid not in staged_visual]
+          if missing_pilots:
+              sys.exit(f'FAIL: missing VisualBoard draft pilots in staged bundle: {missing_pilots}')
+          if "validationStatus:'draft'" not in staged_visual or 'visualPreviewOnly:true' not in staged_visual or "get('visualPreview')==='1'" not in staged_visual:
+              sys.exit('FAIL: VisualBoard draft isolation or fail-closed ?visualPreview=1 gate missing')
 
           # Forbidden repository-only paths must never enter the Pages bundle
           for forbidden_dir in ('.git', '.github', 'supabase', 'tests', 'tools', 'scripts', 'docs', 'node_modules'):
