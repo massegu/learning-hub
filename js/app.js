@@ -1119,10 +1119,10 @@
   function renderV2Panel(){
     const panel=$('#v2ProfessionalPanel');
     if(!panel||!profile||!window.GliaxV2Panel)return;
-    const subjects=visibleAreas(ageData().subjects);
+    const subjects=orderedAreas(ageData().subjects);
     const areas=subjects.map(id=>({id,label:subjectLabel(id)}));
     const actions={
-      areaTitle:id=>SUBJECT_META[id]?.name||'Actividad',
+      areaTitle:id=>subjectLabel(id),
       action:name=>{
         if(name==='train'){switchSection('training');return;}
         if(name==='new-profile'){$('#newProfileBtn').click();return;}
@@ -1155,6 +1155,10 @@
       recent:v2RecentProfileId===profile.id?v2RecentState:{status:'loading',items:[]},
       independent:Boolean(profile._sessionOnly)
     });
+    const reviewBanner=$('#r195VisualReviewBanner');
+    if(reviewBanner){
+      reviewBanner.classList.toggle('hidden',!window.GliaxR195VisualModel?.enabled?.(window));
+    }
     $('#home').classList.add('v2-home-ready');
   }
   async function loadV2Recent(){
@@ -1321,17 +1325,104 @@
   const titles = {
     home: "Panel",
     training: "Áreas",
+    visualReviewGallery: "Galería visual (borrador)",
     exercise: "Entrenamiento",
     division: "Divisiones",
     sessionBuilder: "Sesiones",
     progress: "Progreso",
     homework: "Fichas para casa",
   };
+  let visualGalleryMounted=null, visualGallerySelectedCase='', visualGalleryTheme='explora';
+  function unmountVisualGallery(){
+    if(visualGalleryMounted){
+      visualGalleryMounted.unmount();
+      visualGalleryMounted=null;
+    }
+  }
+  function renderVisualReviewGallery(caseIdToSelect){
+    const VisualModel=window.GliaxR195VisualModel,VisualUI=window.GliaxR195Visual;
+    if(!VisualModel?.enabled?.(window)||!VisualUI)return;
+    const entries=VisualModel.catalog();
+    if(!entries.length)return;
+    const groupsEl=$('#visualGalleryGroups');
+    const hostEl=$('#visualReviewHost');
+    const metaEl=$('#visualReviewMeta');
+    const topicEl=$('#visualReviewTopic');
+    const promptEl=$('#visualReviewPrompt');
+    if(!groupsEl||!hostEl)return;
+
+    const ageLabels={early:'6–7',junior:'8–10',primary:'10–12',middle:'13–15',teen:'16–18'};
+    const groupTitles={
+      RouteBoard:'RouteBoard · Rutas (A / B / C)',
+      ObjectBoard:'ObjectBoard · Habitación 1:1 (1 / 2 / 3)',
+      TryAndRevise:'TryAndRevise · Taller de torres (1 / 2 / 3)'
+    };
+    const chosen=entries.find(e=>e.caseId===(caseIdToSelect||visualGallerySelectedCase))||entries[0];
+    visualGallerySelectedCase=chosen.caseId;
+
+    groupsEl.replaceChildren(...['RouteBoard','ObjectBoard','TryAndRevise'].map(comp=>{
+      const items=entries.filter(e=>e.componentType===comp);
+      const section=document.createElement('section');
+      section.className='r195-gallery-group card';
+      const heading=document.createElement('h4');
+      heading.textContent=groupTitles[comp]||comp;
+      const list=document.createElement('div');
+      list.className='r195-gallery-list';
+      for(const item of items){
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='r195-gallery-item';
+        btn.dataset.galleryCase=item.caseId;
+        btn.setAttribute('aria-pressed',String(item.caseId===chosen.caseId));
+        const scopesText=item.scopes.map(s=>`${ageLabels[s.ageBand]||s.ageBand} N${s.level}`).join(' · ');
+        btn.innerHTML=`<strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.primaryProcess)}</span><small>${escapeHtml(item.caseId)} · ${escapeHtml(scopesText)}</small>`;
+        btn.onclick=()=>renderVisualReviewGallery(item.caseId);
+        list.append(btn);
+      }
+      section.append(heading,list);
+      return section;
+    }));
+
+    $$('#visualReviewGallery [data-gallery-theme]').forEach(btn=>{
+      const active=btn.dataset.galleryTheme===visualGalleryTheme;
+      btn.setAttribute('aria-pressed',String(active));
+      btn.onclick=()=>{
+        visualGalleryTheme=btn.dataset.galleryTheme;
+        renderVisualReviewGallery(visualGallerySelectedCase);
+      };
+    });
+
+    unmountVisualGallery();
+    const def=VisualModel.define(chosen.componentType,{ageBand:chosen.defaultAgeBand,level:chosen.defaultLevel});
+    const scopesText=chosen.scopes.map(s=>`${ageLabels[s.ageBand]||s.ageBand} N${s.level}`).join(' · ');
+    if(metaEl)metaEl.textContent=`${chosen.caseId} · ${chosen.primaryProcess} · Franjas calibradas: ${scopesText} · Estado: borrador (sin guardado)`;
+    if(topicEl)topicEl.textContent=def.label;
+    if(promptEl)promptEl.textContent=def.prompt;
+    visualGalleryMounted=VisualUI.mount({
+      host:hostEl,
+      definition:def,
+      embedded:true,
+      visualTheme:visualGalleryTheme,
+      routeTheme:def.componentType==='RouteBoard'?visualGalleryTheme:null
+    });
+  }
+  $('#openVisualReviewGallery')?.addEventListener('click',()=>{
+    if(!window.GliaxR195VisualModel?.enabled?.(window))return;
+    switchSection('visualReviewGallery');
+    renderVisualReviewGallery();
+    window.scrollTo(0,0);
+    $('#visualGalleryHeading')?.focus({preventScroll:true});
+  });
+  $('#visualGalleryBack')?.addEventListener('click',()=>switchSection('home'));
+
   function switchSection(id) {
+    if(id==='visualReviewGallery'&&!window.GliaxR195VisualModel?.enabled?.(window))id='home';
+    if(id!=='visualReviewGallery')unmountVisualGallery();
     if(id!=='exercise'){finishObservation();stopMemoryCountdown();interactionOnly=false;resetR192Practice(true);}
     $$(".section").forEach((s) => s.classList.remove("active-section"));
     $("#" + id).classList.add("active-section");
     $('#appShell').classList.toggle('exercise-focus',id==='exercise');
+    $('#appShell').classList.toggle('visual-review-open',id==='visualReviewGallery');
     $$(".nav-item").forEach((b) =>
       b.classList.toggle(
         "active",
@@ -1340,7 +1431,7 @@
       ),
     );
     $("#sectionTitle").textContent =
-      id === "exercise" ? SUBJECT_META[subject].name : titles[id];
+      id === "exercise" ? subjectLabel(subject) : titles[id];
     if (id === "progress") {renderProgress();if(profile&&!profile._sessionOnly)recoverConfirmedResults(profile.id);}
     if(id==='home'){renderHomeAreaLanding();loadV2Recent();}
     if(id==='exercise'){window.scrollTo(0,0);$('#exerciseHeading').focus({preventScroll:true});}
@@ -2002,7 +2093,7 @@
         const exportButton=document.createElement('button');exportButton.id='printCognitive';exportButton.className='secondary-btn';exportButton.textContent='Descargar esta actividad en Word';
         exportButton.onclick=async()=>{exportButton.disabled=true;const exportProfile=profile;try{
           const response=await requestForProfile({kind:'worksheet',domain:it.domain,domains:[it.domain],questions:1,level:it.level,cognitive_only:true,cognitive_family:it.cognitiveTask.kind,cognitive_content_key:it.contentKey},exportProfile);
-          await window.WorksheetGenerator.generate([response.items],exportProfile);
+          await window.WorksheetGenerator.generate([response.items],exportProfile,undefined,{professional:true});
         }catch(error){exportButton.textContent=API.contentErrorMessage(error)||error?.message||'No se ha podido generar el archivo. Vuelve a intentarlo.';}finally{exportButton.disabled=false;}};
         $('#exerciseOptions').after(exportButton);
       }return;
@@ -2509,7 +2600,7 @@
   function renderHomeLevels() {
     const subjects=visibleAreas(ageData().subjects),labels={cognitive:'Áreas cognitivas',language:'Lenguaje y comunicación',math:'Matemáticas'};
     const groups=['cognitive','language','math'].filter(group=>subjects.some(s=>areaGroupFor(s)===group));
-    $("#homeLevels").innerHTML=groups.map(group=>`<section class="training-area-group"><h3>${labels[group]}</h3><div class="training-group-grid">${subjects.filter(s=>areaGroupFor(s)===group).map(s=>{const level=state.levels[s]||1;return `<button type="button" class="level-row" data-home-area="${s}" data-area="${s}"><span class="area-illustration" aria-hidden="true">${areaIcon(s,'professional')}</span><strong>${SUBJECT_META[s].name}</strong><div class="level-track" role="meter" aria-label="Nivel actual" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${level}">${[1,2,3].map(n=>`<span class="${n<=level?'is-active':''}" aria-hidden="true"></span>`).join('')}</div><span class="level-tag">NIVEL ${level}</span></button>`;}).join('')}</div></section>`).join('');
+    $("#homeLevels").innerHTML=groups.map(group=>`<section class="training-area-group"><h3>${labels[group]}</h3><div class="training-group-grid">${subjects.filter(s=>areaGroupFor(s)===group).map(s=>{const level=state.levels[s]||1;return `<button type="button" class="level-row" data-home-area="${s}" data-area="${s}"><span class="area-illustration" aria-hidden="true">${areaIcon(s,'professional')}</span><strong>${subjectLabel(s)}</strong><div class="level-track" role="meter" aria-label="Nivel actual" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${level}">${[1,2,3].map(n=>`<span class="${n<=level?'is-active':''}" aria-hidden="true"></span>`).join('')}</div><span class="level-tag">NIVEL ${level}</span></button>`;}).join('')}</div></section>`).join('');
     $$('[data-home-area]').forEach(button=>button.onclick=()=>{guidedSession=null;hideGuidedBar();subject=button.dataset.homeArea;switchSection('exercise');setupExercise();});
     const stats = ageData()
       .subjects.map((s) => {

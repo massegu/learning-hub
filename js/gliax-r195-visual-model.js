@@ -258,6 +258,37 @@
       });
   }
 
+  // Complete read-only inventory of the 9 calibrated draft variants for the private review gallery.
+  function catalog(){
+    const entries=[];
+    for(const [componentType,slots] of Object.entries(SCOPE_MATRIX)){
+      const byCase=new Map();
+      for(const [key,variant] of Object.entries(slots)){
+        const [ageBand,levelText]=key.split(':');
+        const level=Number(levelText);
+        if(!byCase.has(variant.caseId)){
+          byCase.set(variant.caseId,{
+            componentType,
+            caseId:variant.caseId,
+            variantId:variant.variantId,
+            label:variant.label,
+            primaryProcess:variant.primaryProcess,
+            defaultAgeBand:ageBand,
+            defaultLevel:level,
+            validationStatus:'draft',
+            visualPreviewOnly:true,
+            scopes:[]
+          });
+        }
+        byCase.get(variant.caseId).scopes.push(Object.freeze({ageBand,level}));
+      }
+      for(const item of byCase.values()){
+        entries.push(Object.freeze({...item,scopes:Object.freeze(item.scopes)}));
+      }
+    }
+    return Object.freeze(entries);
+  }
+
   function define(componentType,{ageBand,level}={}){
     if(!Object.hasOwn(SCOPE_MATRIX,componentType))throw new TypeError('Unknown visual component');
     if(!AGES.includes(ageBand)||!LEVELS.includes(level))throw new TypeError('Professional must select a valid age band and level');
@@ -499,7 +530,7 @@
 
   return Object.freeze({
     AGES,LEVELS,STATUS,VERSION,PILOTS,SCOPE_MATRIX,
-    themeForAge,enabled,isSupported,available,define,evaluate,
+    themeForAge,enabled,isSupported,available,catalog,define,evaluate,
     resolveDynamicBlock,simulateTower,
     enumerateRoutes,enumerateObjectSolutions,enumerateTowerSolutions
   });

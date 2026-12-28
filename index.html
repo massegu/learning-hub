@@ -114,6 +114,10 @@
       </header>
 
       <section id="home" class="section active-section">
+        <div id="r195VisualReviewBanner" class="r195-review-banner hidden" role="region" aria-label="Revisión visual en borrador">
+          <div class="r195-review-banner-copy"><strong>Modo de revisión visual (borrador)</strong><span>Acceso privado a los 9 pilotos visuales R19.5 · No guarda resultados ni aparece en el catálogo ordinario.</span></div>
+          <button id="openVisualReviewGallery" type="button" class="primary-btn">Abrir galería visual (9 pilotos)</button>
+        </div>
         <div id="v2ProfessionalPanel" aria-label="Panel profesional"></div>
         <div class="home-welcome"><div><p class="eyebrow">PANEL PROFESIONAL</p><h3 id="welcomeTitle">¿Qué quieres preparar hoy?</h3><p>Selecciona un perfil, continúa en un área o prepara una sesión supervisada.</p></div><button id="prepareSessionHomeBtn" type="button" class="secondary-btn">Preparar sesión</button></div>
         <div id="homeSessionNotice" class="home-session-notice" role="status"></div>
@@ -131,6 +135,31 @@
       <section id="training" class="section">
         <div class="section-intro card"><div><span class="pill">ÁREAS</span><h3>Áreas de entrenamiento</h3><p>Elige un área para empezar.</p></div><button id="prepareSessionBtn" class="secondary-btn">Preparar sesión</button></div>
         <div id="homeLevels" class="level-list training-area-list"></div>
+      </section>
+
+      <section id="visualReviewGallery" class="section" aria-labelledby="visualGalleryHeading">
+        <div class="r195-gallery-topbar">
+          <button id="visualGalleryBack" type="button" class="secondary-btn">← Volver al panel</button>
+          <div class="r195-gallery-themes" role="group" aria-label="Tema visual de revisión">
+            <button type="button" data-gallery-theme="explora" aria-pressed="true">Explora (6–10)</button>
+            <button type="button" data-gallery-theme="desafia" aria-pressed="false">Desafía (10–12)</button>
+            <button type="button" data-gallery-theme="resuelve" aria-pressed="false">Resuelve (13–18)</button>
+          </div>
+        </div>
+        <div class="card r195-gallery-intro">
+          <div>
+            <span class="pill">REVISIÓN VISUAL PRIVADA · BORRADOR</span>
+            <h3 id="visualGalleryHeading" tabindex="-1">Galería de pilotos visuales R19.5</h3>
+            <p>Las 9 variantes permanecen en borrador, fuera del catálogo ordinario y sin guardado de resultados personales en Supabase.</p>
+          </div>
+        </div>
+        <div id="visualGalleryGroups" class="r195-gallery-groups" role="group" aria-label="Pilotos visuales disponibles"></div>
+        <div class="card r195-gallery-preview">
+          <div id="visualReviewMeta" class="r195-gallery-meta"></div>
+          <div id="visualReviewTopic" class="language-topic"></div>
+          <div id="visualReviewPrompt" class="prompt" role="heading" aria-level="4"></div>
+          <div id="visualReviewHost"></div>
+        </div>
       </section>
 
       <section id="exercise" class="section">

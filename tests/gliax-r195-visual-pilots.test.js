@@ -241,4 +241,23 @@ test('Editorial scope matrix does not force uncalibrated age/level pairs, keeps 
     const full = path.join('assets', 'visual', file);
     assert.ok(fs.existsSync(full) && fs.statSync(full).size > 1000, `Missing visual texture ${full}`);
   }
+
+  // Phase 0: catalog() exposes all 9 calibrated draft variants for the private review gallery
+  const cat = Model.catalog();
+  assert.equal(cat.length, 9);
+  for (const entry of cat) {
+    assert.equal(entry.validationStatus, 'draft');
+    assert.equal(entry.visualPreviewOnly, true);
+    assert.ok(entry.scopes.length >= 1);
+    const def = Model.define(entry.componentType, { ageBand: entry.defaultAgeBand, level: entry.defaultLevel });
+    assert.equal(def.caseId, entry.caseId);
+  }
+
+  // Phase 0: Home V2 uses orderedAreas(), #printCognitive passes {professional:true}, and gallery section exists
+  const appJs = fs.readFileSync(path.join('js', 'app.js'), 'utf8');
+  assert.match(appJs, /function renderV2Panel\(\)\{[\s\S]*const subjects=orderedAreas\(ageData\(\)\.subjects\)/);
+  assert.match(appJs, /WorksheetGenerator\.generate\(\[response\.items\],exportProfile,undefined,\{professional:true\}\)/);
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.ok(indexHtml.includes('id="r195VisualReviewBanner"'));
+  assert.ok(indexHtml.includes('id="visualReviewGallery"'));
 });

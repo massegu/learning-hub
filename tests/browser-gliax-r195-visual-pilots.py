@@ -125,13 +125,22 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(**launch)
             try:
-                # 0. Fail-closed gate: without ?visualPreview=1, no visual pilot toolbar appears
+                # 0. Fail-closed gate: without ?visualPreview=1, no visual pilot toolbar OR review banner appears
                 ctx_off = browser.new_context(viewport={'width': 1440, 'height': 960})
                 page_off = ctx_off.new_page()
                 page_off.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
                 page_off.goto(f'{base_url}/', wait_until='networkidle')
+                assert page_off.locator('#r195VisualReviewBanner').is_hidden(), 'Review banner must be hidden without ?visualPreview=1'
+                # Phase 0: Home V2 shows cognitive areas (executive/attention/memory) for 10-18 profiles
+                for older_age in ('primary', 'middle', 'teen'):
+                    workspace(page_off).locator('#profileSelect').select_option(older_age)
+                    areas_visible = page_off.locator('.v2-area').evaluate_all('els => els.map(e => e.dataset.v2Area)')
+                    assert 'executive' in areas_visible and 'attention' in areas_visible, f'Cognitive areas missing on Home V2 for {older_age}: {areas_visible}'
+                # Phase 0: #training labels division consistently as Matemáticas
                 workspace(page_off).locator('#profileSelect').select_option('junior')
-                area(page_off, 'executive').click()
+                page_off.locator('[data-v2-action="train"]').first.click()
+                expect(page_off.locator('#homeLevels [data-home-area="division"] strong')).to_have_text('Matemáticas')
+                page_off.locator('#homeLevels [data-home-area="executive"]').click()
                 assert page_off.locator('#r195VisualModalities').is_hidden(), 'Visual pilots must be hidden without preview flag'
                 ctx_off.close()
 
@@ -141,6 +150,28 @@ def main():
                 page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
                 page.on('console', lambda m: errors.append(f'console.error: {m.text}') if m.type == 'error' else None)
                 page.goto(f'{base_url}/?visualPreview=1', wait_until='networkidle')
+
+                # Phase 0: Private Visual Review Gallery reachable directly from Home when ?visualPreview=1
+                expect(page.locator('#r195VisualReviewBanner')).to_be_visible()
+                saved_gallery = page.evaluate('() => window.__saved.length')
+                reqs_gallery = page.evaluate('() => window.__requests.length')
+                page.locator('#openVisualReviewGallery').click()
+                expect(page.locator('#visualReviewGallery')).to_be_visible()
+                assert page.locator('#visualGalleryGroups .r195-gallery-item').count() == 9, 'Gallery must expose all 9 draft variants'
+                assert_no_overflow(page, 'Visual review gallery desktop')
+                page.locator('#visualGalleryGroups [data-gallery-case="CP195-J1-13-DIST"]').click()
+                expect(page.locator('#visualReviewHost')).to_have_attribute('data-visual-case', 'CP195-J1-13-DIST')
+                page.locator('#visualReviewGallery [data-gallery-theme="resuelve"]').click()
+                expect(page.locator('#visualReviewHost')).to_have_attribute('data-visual-theme', 'resuelve')
+                page.locator('#visualGalleryGroups [data-gallery-case="CP195-J2-04-FLEX"]').click()
+                if shot_dir:
+                    p_gal = Path(shot_dir) / 'phase0-visual-gallery-desktop.png'
+                    p_gal.parent.mkdir(parents=True, exist_ok=True)
+                    page.locator('#visualReviewGallery').screenshot(path=str(p_gal))
+                assert page.evaluate('() => window.__saved.length') == saved_gallery
+                assert page.evaluate('() => window.__requests.length') == reqs_gallery
+                page.locator('#visualGalleryBack').click()
+                expect(page.locator('#home')).to_be_visible()
 
                 # Non-forced editorial scope checks in UI
                 open_executive(page, 'teen', level=1)
