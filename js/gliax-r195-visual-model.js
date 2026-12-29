@@ -48,13 +48,14 @@
     dynamic:Object.freeze({
       caseId:'CP195-J2-04-FLEX',variantId:'route-dynamic',componentType:'RouteBoard',
       mode:'dynamic',label:'Ruta con imprevisto',rows:4,cols:4,
-      start:12,goal:3,blocked:Object.freeze([6,9]),
+      start:12,goal:3,blocked:Object.freeze([1,10]),
       previousRoute:Object.freeze([]),
       dynamicRules:Object.freeze({
         triggerPathLength:3,
+        allowedBlocks:Object.freeze([2,5,6,7,9,11,14,15]),
         branches:Object.freeze([
-          Object.freeze({firstStep:8,blockCell:1}),
-          Object.freeze({firstStep:13,blockCell:11})
+          Object.freeze({firstStep:8,blockCell:5}),
+          Object.freeze({firstStep:13,blockCell:15})
         ])
       }),
       mechanismId:'cognitive-flexibility-route-update',structureId:'grid4-obstacles2-dynamic1',
@@ -310,12 +311,139 @@
     return d;
   }
 
-  function resolveDynamicBlock(d,path){
-    if(d.mode!=='dynamic'||!d.dynamicRules||!Array.isArray(path))return null;
-    if(path.length<d.dynamicRules.triggerPathLength)return null;
+  function orthogonalNeighbors(rows,cols,cell){
+    const out=[];
+    for(const delta of [-cols,-1,1,cols]){
+      const next=cell+delta;
+      if(next>=0&&next<rows*cols&&isAdjacent(cols,cell,next))out.push(next);
+    }
+    return out;
+  }
+
+  function shortestOrthogonalPath(d,fromCell,toCell,blockedSet){
+    if(blockedSet.has(fromCell)||blockedSet.has(toCell))return null;
+    const queue=[[fromCell]];
+    const visited=new Set([fromCell]);
+    while(queue.length){
+      const currPath=queue.shift();
+      const tip=currPath[currPath.length-1];
+      if(tip===toCell)return currPath;
+      for(const next of orthogonalNeighbors(d.rows,d.cols,tip)){
+        if(blockedSet.has(next)||visited.has(next))continue;
+        visited.add(next);
+        queue.push([...currPath,next]);
+      }
+    }
+    return null;
+  }
+
+  function hasEnoughSimpleRoutes(d,blockedSet,minCount=2){
+    let found=0;
+    const used=new Set([d.start]);
+    if(blockedSet.has(d.start)||blockedSet.has(d.goal))return false;
+    function dfs(cell){
+      if(found>=minCount)return;
+      if(cell===d.goal){found++;return;}
+      for(const next of orthogonalNeighbors(d.rows,d.cols,cell)){
+        if(blockedSet.has(next)||used.has(next))continue;
+        used.add(next);
+        dfs(next);
+        used.delete(next);
+        if(found>=minCount)return;
+      }
+    }
+    dfs(d.start);
+    return found>=minCount;
+  }
+
+  function minBacktrackSteps(d,path,dynamicBlocked=[]){
+    if(!d||d.componentType!=='RouteBoard'||!Array.isArray(path)||!path.length)return null;
+    const baseBlocked=new Set([...(d.blocked||[]),...(Array.isArray(dynamicBlocked)?dynamicBlocked:[])]);
+    for(let pops=0;pops<path.length;pops++){
+      const prefix=path.slice(0,path.length-pops);
+      const tip=prefix[prefix.length-1];
+      const forbidden=new Set(baseBlocked);
+      for(let i=0;i<prefix.length-1;i++)forbidden.add(prefix[i]);
+      if(shortestOrthogonalPath(d,tip,d.goal,forbidden)!==null)return pops;
+    }
+    return null;
+  }
+
+  function hasReachableRoute(d,path,dynamicBlocked=[]){
+    return minBacktrackSteps(d,path,dynamicBlocked)!==null;
+  }
+
+  function allowedDynamicBlocks(d){
+    if(!d?.dynamicRules)return [];
+    if(Array.isArray(d.dynamicRules.allowedBlocks)&&d.dynamicRules.allowedBlocks.length){
+      return d.dynamicRules.allowedBlocks;
+    }
+    return Array.isArray(d.dynamicRules.branches)?d.dynamicRules.branches.map(b=>b.blockCell):[];
+  }
+
+  function resolveDynamicBlock(d,path,options={}){
+    if(d?.mode!=='dynamic'||!d.dynamicRules||!Array.isArray(path))return null;
+    const triggerLen=hasOnlyInt(options?.triggerPathLength)&&options.triggerPathLength>=2
+      ?options.triggerPathLength
+      :d.dynamicRules.triggerPathLength;
+    if(path.length<triggerLen)return null;
+    const tip=path[path.length-1];
+    if(tip===d.goal)return null;
+
+    const baseBlocked=new Set(d.blocked||[]);
+    const pathSet=new Set(path);
+    const allowed=allowedDynamicBlocks(d).filter(c=>
+      hasOnlyInt(c)&&c>=0&&c<d.rows*d.cols&&c!==d.start&&c!==d.goal&&!baseBlocked.has(c)&&!pathSet.has(c)
+    );
+    if(!allowed.length)return null;
+    const allowedSet=new Set(allowed);
+
     const firstStep=path[1];
-    const match=d.dynamicRules.branches.find(b=>b.firstStep===firstStep);
-    return match?match.blockCell:null;
+    const branchMatch=Array.isArray(d.dynamicRules.branches)
+      ?d.dynamicRules.branches.find(b=>b.firstStep===firstStep)
+      :null;
+    const preferred=branchMatch?branchMatch.blockCell:null;
+
+    // Identify cells strictly ahead on the shortest remaining route so the obstacle
+    // forces genuine strategy revision rather than landing on an irrelevant corner.
+    const prefixBlocked=new Set(baseBlocked);
+    for(let i=0;i<path.length-1;i++)prefixBlocked.add(path[i]);
+    const remainingShortest=shortestOrthogonalPath(d,tip,d.goal,prefixBlocked);
+    const aheadRaw=remainingShortest
+      ?remainingShortest.slice(1,-1).filter(c=>allowedSet.has(c))
+      :[];
+
+    const ahead=[];
+    if(preferred!==null&&aheadRaw.includes(preferred))ahead.push(preferred);
+    for(const c of aheadRaw){if(!ahead.includes(c))ahead.push(c);}
+
+    const fallback=[];
+    if(preferred!==null&&allowedSet.has(preferred)&&!ahead.includes(preferred))fallback.push(preferred);
+    for(const c of allowed){if(!ahead.includes(c)&&!fallback.includes(c))fallback.push(c);}
+
+    // Tiered reachability-safe selection:
+    // Prefer blocking ahead while requiring minimal backtrack (keeping prefix >= 2)
+    // and preserving at least 2 distinct valid routes from start to goal.
+    const tiers=[
+      {pool:ahead,maxPops:1,minPrefix:2,minRoutes:2},
+      {pool:ahead,maxPops:2,minPrefix:2,minRoutes:2},
+      {pool:ahead,maxPops:path.length-1,minPrefix:1,minRoutes:2},
+      {pool:fallback,maxPops:1,minPrefix:2,minRoutes:2},
+      {pool:ahead,maxPops:path.length-1,minPrefix:1,minRoutes:1},
+      {pool:fallback,maxPops:path.length-1,minPrefix:1,minRoutes:1}
+    ];
+    for(const tier of tiers){
+      for(const candidate of tier.pool){
+        const nextBlocked=new Set(baseBlocked);
+        nextBlocked.add(candidate);
+        const pops=minBacktrackSteps(d,path,[candidate]);
+        if(pops===null||pops>tier.maxPops)continue;
+        if(path.length-pops<tier.minPrefix)continue;
+        if(!hasEnoughSimpleRoutes(d,nextBlocked,tier.minRoutes))continue;
+        return candidate;
+      }
+    }
+    return null;
   }
 
   function evaluateRoute(d,response){
@@ -326,10 +454,10 @@
 
     const extraBlocked=new Set();
     if(d.mode==='dynamic'){
-      const allowedDynamic=new Set(d.dynamicRules.branches.map(b=>b.blockCell));
+      const allowedDynamic=new Set(allowedDynamicBlocks(d));
       const reported=response?.dynamicBlocked;
       if(reported!==undefined){
-        if(!Array.isArray(reported)||reported.some(x=>!hasOnlyInt(x)||!allowedDynamic.has(x)))
+        if(!Array.isArray(reported)||reported.length>1||reported.some(x=>!hasOnlyInt(x)||!allowedDynamic.has(x)))
           return result('uninterpretable','invalid_dynamic_block');
         reported.forEach(x=>extraBlocked.add(x));
       }
@@ -531,7 +659,7 @@
   return Object.freeze({
     AGES,LEVELS,STATUS,VERSION,PILOTS,SCOPE_MATRIX,
     themeForAge,enabled,isSupported,available,catalog,define,evaluate,
-    resolveDynamicBlock,simulateTower,
+    resolveDynamicBlock,minBacktrackSteps,hasReachableRoute,simulateTower,
     enumerateRoutes,enumerateObjectSolutions,enumerateTowerSolutions
   });
 });

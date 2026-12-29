@@ -48,23 +48,71 @@ test('RouteBoard differentiated variants (A visible, B memory, C dynamic) valida
   const dynamic = Model.define('RouteBoard', { ageBand: 'junior', level: 3 });
   assert.equal(dynamic.caseId, 'CP195-J2-04-FLEX');
   assert.equal(dynamic.mode, 'dynamic');
-  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 8, 4]), 1);
-  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 13, 14]), 11);
-  // Both dynamic branches guarantee >= 2 valid alternative routes
-  const routesIfUpBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [1] });
-  const routesIfRightBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [11] });
-  assert.equal(routesIfUpBlocked.length, 2);
-  assert.equal(routesIfRightBlocked.length, 2);
-  for (const r of routesIfUpBlocked) {
-    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [1] }).status, 'valid');
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 8, 4]), 5);
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 8, 9]), 5);
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 13, 9]), 5);
+  assert.equal(Model.resolveDynamicBlock(dynamic, [12, 13, 14]), 15);
+
+  // Both default dynamic blocks preserve multiple valid alternative routes
+  const routesIfCenterBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [5] });
+  const routesIfCornerBlocked = Model.enumerateRoutes(dynamic, { dynamicBlocked: [15] });
+  assert.ok(routesIfCenterBlocked.length >= 4, `Expected >=4 routes when cell 5 is blocked, got ${routesIfCenterBlocked.length}`);
+  assert.ok(routesIfCornerBlocked.length >= 8, `Expected >=8 routes when cell 15 is blocked, got ${routesIfCornerBlocked.length}`);
+  for (const r of routesIfCenterBlocked) {
+    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [5] }).status, 'valid');
   }
-  for (const r of routesIfRightBlocked) {
-    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [11] }).status, 'valid');
+  for (const r of routesIfCornerBlocked) {
+    assert.equal(Model.evaluate(dynamic, { path: r, dynamicBlocked: [15] }).status, 'valid');
   }
-  // Ignoring the dynamic obstacle is rejected, and forging an arbitrary dynamic cell is uninterpretable
-  assert.equal(Model.evaluate(dynamic, { path: [12, 8, 4, 0, 1, 2, 3], dynamicBlocked: [1] }).reason, 'dynamic_obstacle');
-  assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [11] }).reason, 'dynamic_obstacle');
+  // Ignoring the dynamic obstacle is rejected, and forging an arbitrary or duplicate dynamic cell is uninterpretable
+  assert.equal(Model.evaluate(dynamic, { path: [12, 8, 4, 5, 6, 2, 3], dynamicBlocked: [5] }).reason, 'dynamic_obstacle');
+  assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [15] }).reason, 'dynamic_obstacle');
   assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [0] }).status, 'uninterpretable');
+  assert.equal(Model.evaluate(dynamic, { path: [12, 13, 14, 15, 11, 7, 3], dynamicBlocked: [5, 15] }).status, 'uninterpretable');
+
+  // Exhaustive reachability & zero-deadlock verification across different obstacle trigger moments (L = 2..6)
+  const enumeratePrefixes = (blockedList, targetLen) => {
+    const blockedSet = new Set(blockedList);
+    const out = [];
+    const walk = (p) => {
+      if (p.length === targetLen) { out.push(p.slice()); return; }
+      const tip = p[p.length - 1];
+      if (tip === dynamic.goal) return;
+      for (const delta of [-dynamic.cols, -1, 1, dynamic.cols]) {
+        const next = tip + delta;
+        if (next < 0 || next >= dynamic.rows * dynamic.cols) continue;
+        const adj = Math.abs(Math.floor(tip / dynamic.cols) - Math.floor(next / dynamic.cols)) + Math.abs((tip % dynamic.cols) - (next % dynamic.cols)) === 1;
+        if (!adj || blockedSet.has(next) || p.includes(next)) continue;
+        walk([...p, next]);
+      }
+    };
+    walk([dynamic.start]);
+    return out;
+  };
+  for (const triggerLen of [2, 3, 4, 5, 6]) {
+    const prefixes = enumeratePrefixes(dynamic.blocked, triggerLen);
+    assert.ok(prefixes.length > 0, `Expected prefixes for triggerLen=${triggerLen}`);
+    for (const prefix of prefixes) {
+      if (prefix[prefix.length - 1] === dynamic.goal) continue;
+      const block = Model.resolveDynamicBlock(dynamic, prefix, { triggerPathLength: triggerLen });
+      assert.notEqual(block, null, `No safe dynamic block found for triggerLen=${triggerLen}, prefix=${prefix}`);
+      assert.ok(!prefix.includes(block), `Dynamic block ${block} landed on active path ${prefix}`);
+      assert.ok(block !== dynamic.start && block !== dynamic.goal && !dynamic.blocked.includes(block));
+      assert.equal(Model.hasReachableRoute(dynamic, prefix, [block]), true, `Unsolvable state for ${prefix} with block ${block}`);
+      const pops = Model.minBacktrackSteps(dynamic, prefix, [block]);
+      assert.notEqual(pops, null);
+      if (triggerLen === 3) {
+        assert.ok(pops <= 1, `Default trigger L=3 should need <=1 backtrack step, got ${pops} for ${prefix} -> ${block}`);
+        assert.ok(prefix.length - pops >= 2, `Default trigger L=3 must preserve progress (>=2 cells) for ${prefix} -> ${block}`);
+      }
+      const allValid = Model.enumerateRoutes(dynamic, { dynamicBlocked: [block] });
+      assert.ok(allValid.length >= 2, `Expected >=2 valid alternative routes after block ${block}`);
+      const keptPrefix = prefix.slice(0, prefix.length - pops);
+      const matchingAlternative = allValid.find((r) => keptPrefix.every((cell, idx) => r[idx] === cell));
+      assert.ok(matchingAlternative, `No valid alternative route preserves kept prefix ${keptPrefix} after block ${block}`);
+      assert.equal(Model.evaluate(dynamic, { path: matchingAlternative, dynamicBlocked: [block] }).status, 'valid');
+    }
+  }
 
   // Aligned age-to-theme mapping (matches Panel V2: primary=10-12 -> desafia, middle=13-15 -> resuelve)
   assert.equal(Model.themeForAge('early'), 'explora');
