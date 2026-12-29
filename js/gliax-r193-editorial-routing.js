@@ -3,7 +3,7 @@
   const {fingerprint,shuffled,outcome}=typeof module!=='undefined'?require('./gliax-r192'):root.GliaxR192;
   const records=typeof module!=='undefined'?require('./gliax-r193-editorial-routing-data'):root.GliaxR193EditorialRoutingData;
   const byId=new Map(records.map(record=>[record.id,record]));
-  const predicates=['es un círculo','es roja','tiene borde'];
+  const predicates=['es un círculo','es rojo','tiene borde'];
   const action=value=>value==='W'?'espera sin pulsar A ni B':'pulsa '+value;
 
   function clauses(expression,conditions=[]){

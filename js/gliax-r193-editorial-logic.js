@@ -39,12 +39,12 @@
     const change=family==='goal-change';
     const kindNames=[...new Set(rules.map(([kind])=>kind))].sort();
     const mechanism=(contradiction?'compaginar-reglas':change?'reemplazar-un-requisito':'satisfacer-limites')+'-'+kindNames.join('-');
-    const prompt=contradiction?'¿Hay alguna selección que cumpla todas las condiciones a la vez?':
+    const prompt=contradiction?'¿Hay alguna selección de al menos un elemento que cumpla todas las condiciones a la vez?':
       change?'¿Qué selección cumple el encargo nuevo?':'¿Qué selección cumple todas las condiciones?';
     const rows=rules.map((rule,i)=>({id:'rule-'+i,text:(change&&i===rules.length-1?'Condición nueva. ':'')+explain(rule,items)}));
     const choices=contradiction?[
-      {id:'possible',label:'Sí, hay una selección que cumple todo.'},
-      {id:'impossible',label:'No, las condiciones no pueden cumplirse a la vez.'},
+      {id:'possible',label:'Sí, hay una selección con al menos un elemento que cumple todo.'},
+      {id:'impossible',label:'No, ninguna selección con al menos un elemento cumple todas las condiciones.'},
       {id:'unknown',label:'No se puede decidir con estas condiciones.'}
     ]:options.map(mask=>({id:String(mask),label:itemList(items,mask)}));
     const presentation={context,prompt,items,rows,options:shuffled(choices,seed,id+':choices'),
@@ -67,9 +67,28 @@
       const complete=Array.isArray(evidence)&&evidence.length===rows.length&&rows.every(row=>evidence.includes(row.id));
       const same=response?.choice===expected;
       const result=outcome(same?(evidenceRequired&&!complete?'partial':'correct'):'incorrect');
-      const example=selections.find(mask=>!allows(rules[0],mask)&&rules.slice(1).every(rule=>allows(rule,mask)));
-      const detail=allowed?'Una selección válida es '+itemList(items,allowed)+'.':
-        'No hay una selección válida. Por ejemplo, '+itemList(items,example)+' incumple esta condición: '+explain(rules[0],items);
+      let detail;
+      if(allowed){
+        detail='Una selección válida (con al menos un elemento) es '+itemList(items,allowed)+'.';
+      }else{
+        const emptySatisfies=rules.every(rule=>allows(rule,0));
+        // Pick a non-empty counterexample that minimizes violated rules and prefers exposing
+        // a relational clash (if/link/exclude/either/exactly) over a trivial single-item drop.
+        const ranked=selections.map(mask=>{
+          const failed=rules.filter(rule=>!allows(rule,mask));
+          const relationalFail=failed.find(r=>!['drop','keep'].includes(r[0]));
+          return {mask,failed,relationalFail};
+        }).sort((a,b)=>{
+          const aScore=a.failed.length*10+(a.relationalFail?0:3);
+          const bScore=b.failed.length*10+(b.relationalFail?0:3);
+          return aScore-bScore||a.mask-b.mask;
+        });
+        const best=ranked[0];
+        const citedRule=best.relationalFail||best.failed[0];
+        const emptyNote=emptySatisfies?' (solo dejar la selección vacía evitaría el conflicto, pero hace falta elegir al menos un elemento)':'';
+        detail='No hay ninguna selección con al menos un elemento que cumpla todas las condiciones'+emptyNote+
+          '. Por ejemplo, '+itemList(items,best.mask)+' incumple esta condición: '+explain(citedRule,items);
+      }
       return {...result,feedback:result.status==='partial'?'La conclusión es correcta. Marca las condiciones que has comparado.':detail};
     }
     const value=Number(response?.choice);

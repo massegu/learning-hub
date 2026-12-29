@@ -290,10 +290,9 @@ def rules(page):
                 continue
             expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','trial')
             timer=page.locator('.r194-response-timer')
-            if answer in ('wait','W'):
-                expect(timer).to_have_count(1)
-            else:
-                expect(timer).to_have_count(0)
+            # P1-02: response-window timer must appear identically on BOTH Go and No-Go trials
+            # so visual presentation never anticipates the expected answer.
+            expect(timer).to_have_count(1)
             if answer not in ('wait','W',None):
                 name='Responder' if answer=='act' else answer
                 page.get_by_role('button',name=name,exact=True).press('Enter')
@@ -323,7 +322,7 @@ def rules(page):
     open_mode(page, 'AR', 'AR193-B8-08')
     solve()
 
-    # Level 1: the visual aid is only shown on no-go trials and counts seconds.
+    # Level 1: response-window bar and seconds counter appear identically on BOTH Go and No-Go trials.
     set_level(page, 1)
     open_mode(page, 'AR', 'AR07')
     trial_answers=page.evaluate("""() => GliaxR192AR.evaluateRuleTrials(__r4Round)
@@ -333,15 +332,14 @@ def rules(page):
         expect(page.locator('.r192-rule-card')).to_have_attribute('data-event','trial')
         timer=page.locator('.r194-response-timer')
         countdown=page.locator('.r194-response-timer-count')
+        expect(timer).to_have_count(1)
+        expect(countdown).to_have_count(1)
+        expect(countdown).to_have_text('5 s')
         if answer == 'wait':
-            expect(timer).to_have_count(1)
-            expect(countdown).to_have_text('5 s')
             page.clock.run_for(1000)
             expect(countdown).to_have_text('4 s')
             page.clock.run_for(3500 + (550 if index<len(trial_answers)-1 else 50))
         else:
-            expect(timer).to_have_count(0)
-            expect(countdown).to_have_count(0)
             name='Responder' if answer=='act' else answer
             page.get_by_role('button',name=name,exact=True).press('Enter')
             if index<len(trial_answers)-1: page.clock.run_for(550)
@@ -504,6 +502,28 @@ def legacy_reports(page):
         assert 'r192' not in data
 
 
+def mira_y_actua(page):
+    # P1-04: when R19.2 AR replaces 'symbols', Mira y actúa must still open the
+    # active visible 'movement' engine instead of silently cancelling interactionOnly.
+    choose_profile(page, 'junior')
+    area(page, 'executive').click()
+    set_level(page, 2)
+    mira_button = page.locator('#miraModeButton')
+    expect(mira_button).to_be_visible()
+    expect(mira_button).to_have_attribute('aria-expanded', 'false')
+    before_requests = page.evaluate('__requests.length')
+    mira_button.press('Enter')
+    expect(mira_button).to_have_attribute('aria-expanded', 'true')
+    expect(page.locator('#miraChoices')).to_be_visible()
+    expect(page.locator('#miraChoices [data-interaction-kind="symbols"]')).to_be_hidden()
+    expect(page.locator('#miraChoices [data-interaction-kind="movement"]')).to_be_visible()
+    expect(page.locator('#miraChoices [data-interaction-kind="movement"]')).to_have_attribute('aria-pressed', 'true')
+    assert page.evaluate('__requests.length') > before_requests
+    last_payload = page.evaluate('__requests[__requests.length - 1]')
+    assert last_payload.get('interaction_only') is True, last_payload
+    assert last_payload.get('interaction_kind') == 'movement', last_payload
+
+
 def main():
     handler = functools.partial(QuietHandler, directory=str(ROOT))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -553,6 +573,7 @@ def main():
             inventory(page)
             cp_ec(page)
             information(page)
+            mira_y_actua(page)
             rules(page)
             page.set_viewport_size({"width": 1440, "height": 1000})
             executive(page)

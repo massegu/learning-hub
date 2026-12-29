@@ -79,7 +79,7 @@
 
   function normalize(text) {
     return text.normalize('NFD').replace(/\p{Mark}/gu, '').toLocaleLowerCase('es')
-      .replace(/[¿?¡!.,;]+/g, ' ').trim().replace(/\s+/g, ' ');
+      .replace(/[¿?¡!.,;:«»"'()[\]…\-–—]+/g, ' ').trim().replace(/\s+/g, ' ');
   }
 
   function getInformation(id, seed) {

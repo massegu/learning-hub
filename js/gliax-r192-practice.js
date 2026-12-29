@@ -398,26 +398,24 @@
           card.append(picture);
         }
         card.append(label);
-        // The wait indicator is intentional scaffolding: show it only for no-go trials.
-        // Never infer the answer from form/color alone; rule reversals and exceptions matter.
-        if (expectedById.get(event.id) === 'wait') {
-          const timing=node('div',undefined,'r194-response-timer');
-          const fill=node('span',undefined,'r194-response-timer-fill');
-          fill.style.animationDuration=durationMs+'ms';
-          timing.append(fill);
-          if (item.level === 1) {
-            let seconds=Math.ceil(durationMs/1000);
-            const remaining=node('span',seconds+' s','r194-response-timer-count');
-            remaining.setAttribute('aria-label','Tiempo de espera restante');
-            // Keep the numeric countdown outside the clipped progress-bar track.
-            card.append(timing,remaining);
-            countdownTimer=setInterval(()=>{
-              seconds=Math.max(0,seconds-1);
-              remaining.textContent=seconds+' s';
-            },1000);
-          } else {
-            card.append(timing);
-          }
+        // Render the exact same response-window indicator on every trial (Go and No-Go)
+        // so temporal presentation never reveals or anticipates the expected answer.
+        const timing=node('div',undefined,'r194-response-timer');
+        const fill=node('span',undefined,'r194-response-timer-fill');
+        fill.style.animationDuration=durationMs+'ms';
+        timing.append(fill);
+        if (item.level === 1) {
+          let seconds=Math.ceil(durationMs/1000);
+          const remaining=node('span',seconds+' s','r194-response-timer-count');
+          remaining.setAttribute('aria-label','Tiempo de respuesta restante');
+          // Keep the numeric countdown outside the clipped progress-bar track.
+          card.append(timing,remaining);
+          countdownTimer=setInterval(()=>{
+            seconds=Math.max(0,seconds-1);
+            remaining.textContent=seconds+' s';
+          },1000);
+        } else {
+          card.append(timing);
         }
         for(const action of actions)controls.append(button(action==='act'?'Responder':action,()=>respond(action),'primary-btn'));
         started=true;

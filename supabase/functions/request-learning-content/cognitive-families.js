@@ -17,7 +17,7 @@ for(const [key,d] of Object.entries(definitions))quality.register('cognitive.'+k
 const speedWordPurpose='Practicar la selección léxica por reglas como preparación sin cronómetro';
 quality.register('cognitive.words_selection',speedWordPurpose,'constraints');
 const T=text=>({type:'text',text}),L=(label,items)=>({type:'list',label,items});
-const norm=s=>String(s).trim().toLocaleLowerCase('es').normalize('NFC').replace(/[áéíóúü]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u'}[c])); // Preserve ñ: it is a different letter.
+const norm=s=>String(s??'').normalize('NFC').toLocaleLowerCase('es').replace(/[áéíóúü]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u'}[c])).replace(/[¿?¡!.,;:«»"'()[\]…\-–—]+/g,' ').replace(/\s+/g,' ').trim(); // Preserve ñ: it is a different letter.
 const lexicon={
  animales:['gato','pato','rana','ratón','toro','oso','lobo','mono','conejo','gorila','paloma','jirafa','ballena','tortuga','canario','caballo'],
  alimentos:['pan','arroz','sopa','pera','pasta','tomate','patata','zanahoria','naranja','manzana','yogur','queso','leche','cacao','cereza','lenteja'],

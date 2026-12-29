@@ -1591,7 +1591,11 @@
     $('#documentModeSwitch [data-documents=true]').textContent=subject==='executive'?'Resuelve con documentos':'Explora documentos';
     if(localKeys.has('AR')){
       $('#miraChoices [data-interaction-kind="symbols"]').classList.add('hidden');
-      if(interactionOnly&&interactionKind==='symbols'){interactionOnly=false;}
+      if(interactionOnly&&interactionKind==='symbols'){
+        if(supportedInteractionKinds.includes('movement'))interactionKind='movement';
+        else interactionOnly=false;
+      }
+      $$('#interactionKindSwitch [data-interaction-kind]').forEach(b=>b.setAttribute('aria-pressed',String(interactionOnly&&b.dataset.interactionKind===interactionKind)));
     }
     $('#photoModeSwitch [data-photos=false]').textContent='Recuerda imágenes y secuencias';
     $('#documentModeHint').classList.add('hidden');
@@ -1707,12 +1711,24 @@
   $('#interactionModeBtn').onclick=()=>{interactionKind='room';interactionOnly=true;cognitiveOnly=false;executedOnly=false;photoOnly=false;documentOnly=false;memoryAudioOnly=false;setupExercise();};
   $('#miraModeButton').onclick=()=>{
     miraOpen=true;
-    const available=window.ModalityCatalog.forArea(profile,subject,state.levels[subject]||1);
+    const route=window.AgeStages.route(profile);
+    const level=state.levels[subject]||1;
+    const available=window.ModalityCatalog.forArea(profile,subject,level);
+    const localModes=guidedSession?[]:window.GliaxR192Practice.available(subject,route,level);
+    const arActive=localModes.some(([key])=>key==='AR');
     digitalOnly=false;executedOnly=false;photoOnly=false;documentOnly=false;memoryAudioOnly=false;
     cognitiveOnly=available.cognitiveKinds.includes('guidedWait');
     cognitiveFamily=cognitiveOnly?'wait':'';
-    interactionOnly=!cognitiveOnly&&available.interactionKinds.includes('symbols');
-    interactionKind='symbols';
+    if(!cognitiveOnly){
+      const preferredKind=(!arActive&&available.interactionKinds.includes('symbols'))
+        ?'symbols'
+        :available.interactionKinds.includes('movement')?'movement':'';
+      interactionOnly=Boolean(preferredKind);
+      interactionKind=preferredKind||'symbols';
+    }else{
+      interactionOnly=false;
+      interactionKind='symbols';
+    }
     setupExercise();
   };
   $('#interactionKindSwitch').addEventListener('click',event=>{
@@ -2156,7 +2172,7 @@
       button.textContent='Comprobar';button.className='primary-btn';form.append(label,input,button);
       form.onsubmit=event=>{
         event.preventDefault();if(input.disabled)return;
-        const normalized=value=>value.trim().normalize('NFC').toLocaleLowerCase('es');
+        const normalized=value=>String(value??'').normalize('NFC').toLocaleLowerCase('es').replace(/[áéíóúü]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u'}[c])).replace(/[¿?¡!.,;:«»"'()[\]…\-–—]+/g,' ').replace(/\s+/g,' ').trim();
         const ok=normalized(input.value)===normalized(it.a);input.disabled=true;
         showFeedback(ok,saveResult(subject,ok,it.id,JSON.stringify(digitalMetrics(it))),ok?it.why:`El dato del resultado vigente es «${it.a}».`);
       };
