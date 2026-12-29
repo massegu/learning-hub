@@ -254,14 +254,33 @@ def main():
                 assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 2
                 assert_single_shell_chrome(page, 'Ruta con imprevisto')
                 assert_no_overflow(page, 'RouteBoard dynamic desktop')
+                # Branch A: 12 -> 8 -> 4 triggers dynamic obstacle at cell 5
                 page.locator('#exerciseVisual [data-cell="8"]').click()
                 page.locator('#exerciseVisual [data-cell="4"]').click()
-                assert page.locator('#exerciseVisual [data-cell="1"]').get_attribute('data-obstacle') == 'true'
+                assert page.locator('#exerciseVisual [data-cell="5"]').get_attribute('data-obstacle') == 'true'
                 assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 3
                 maybe_shot(page, shot_dir, 'routeboard-dynamic-resuelve-desktop')
+                # Direct partial backtrack by clicking earlier cell 8 preserves [12, 8] and keeps dynamic block 5
+                page.locator('#exerciseVisual [data-cell="8"]').click()
+                assert page.locator('#exerciseVisual [data-cell="8"]').get_attribute('data-current') == 'true'
+                assert page.locator('#exerciseVisual [data-cell="5"]').get_attribute('data-obstacle') == 'true'
+                for cell in (9, 13, 14, 15, 11, 7, 3):
+                    page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
+                page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
+                expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')
+                # Branch B: reset, take 12 -> 13 -> 14 -> triggers dynamic obstacle at cell 15 (dead end at 14)
+                page.locator('#exerciseVisual button:has-text("Empezar de nuevo")').click()
+                assert page.locator('#exerciseVisual [data-obstacle="true"]').count() == 2
+                page.locator('#exerciseVisual [data-cell="13"]').click()
+                page.locator('#exerciseVisual [data-cell="14"]').click()
+                assert page.locator('#exerciseVisual [data-cell="15"]').get_attribute('data-obstacle') == 'true'
+                # Neutral dead-end guidance appears without revealing the next cell
+                fb_dead = page.locator('#exerciseVisual .gliax-r195-feedback').inner_text()
+                assert 'Retrocede' in fb_dead and 'F3·C2' not in fb_dead
+                # Backtrack only 1 step (keeping [12, 13]) and complete alternative central route
                 page.locator('#exerciseVisual button:has-text("Retroceder un paso")').click()
-                page.locator('#exerciseVisual button:has-text("Retroceder un paso")').click()
-                for cell in (13, 14, 15, 11, 7, 3):
+                assert page.locator('#exerciseVisual [data-cell="13"]').get_attribute('data-current') == 'true'
+                for cell in (9, 5, 6, 2, 3):
                     page.locator(f'#exerciseVisual [data-cell="{cell}"]').click()
                 page.locator('#exerciseVisual button:has-text("Comprobar ruta")').click()
                 expect(page.locator('#exerciseVisual .gliax-r195-feedback')).to_have_attribute('data-status', 'valid')

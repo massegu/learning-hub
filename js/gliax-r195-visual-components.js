@@ -363,7 +363,7 @@
       const infoText=mode==='memory'
         ?'Observa los obstáculos sin prisas. Al ocultarlos, traza tu camino recordando dónde estaban.'
         :mode==='dynamic'
-          ?'Toca casillas vecinas para trazar tu camino. Si aparece un bloqueo nuevo, retrocede y cambia de ruta.'
+          ?'Toca casillas vecinas para trazar tu camino. Si aparece un bloqueo nuevo, retrocede tocando una casilla anterior o pulsando Retroceder un paso.'
           :'La línea discontinua muestra el camino bloqueado. Toca casillas vecinas para trazar tu nueva ruta.';
       const info=element('p',infoText,'gliax-r195-hint');
       const pathBox=element('div',null,'gliax-r195-path-box');
@@ -384,6 +384,17 @@
         if(undo)undo.disabled=observing||path.length<=1;
       };
 
+      const hasFreeVisibleNeighbor=(cell,dynSet)=>{
+        for(const delta of [-d.cols,-1,1,d.cols]){
+          const next=cell+delta;
+          if(next<0||next>=d.rows*d.cols)continue;
+          const adj=Math.abs(Math.floor(cell/d.cols)-Math.floor(next/d.cols))+Math.abs(cell%d.cols-next%d.cols)===1;
+          if(!adj)continue;
+          if(!baseBlocked.has(next)&&!dynSet.has(next)&&!path.includes(next))return true;
+        }
+        return false;
+      };
+
       const paint=()=>{
         grid.replaceChildren();
         const hideObstacles=mode==='memory'&&memoryPhase==='trace';
@@ -393,7 +404,8 @@
           const isRealBlock=baseBlocked.has(i)||dynSet.has(i);
           const isVisibleBlock=isRealBlock&&!hideObstacles;
           const isDynamicBlock=dynSet.has(i)&&!hideObstacles;
-          const used=path.includes(i),isPrevious=old.has(i);
+          const usedIdx=path.indexOf(i);
+          const used=usedIdx>=0,isPrevious=old.has(i);
           const current=i===path.at(-1),start=i===d.start,goal=i===d.goal;
           // Zero clues during hidden memory phase: aria-label never reveals hidden obstacles.
           const label=`Fila ${Math.floor(i/d.cols)+1}, columna ${i%d.cols+1}`+
@@ -405,7 +417,6 @@
               say('Observa los obstáculos y pulsa Ocultar obstáculos y trazar cuando quieras comenzar.');
               return;
             }
-            if(i===d.start)return;
             if(current&&path.length>1){
               path.pop();
               resetFeedback();
@@ -413,6 +424,14 @@
               grid.querySelector(`[data-cell="${i}"]`)?.focus();
               return;
             }
+            if(used&&usedIdx<path.length-1){
+              path.splice(usedIdx+1);
+              resetFeedback('Has retrocedido en tu recorrido. Puedes continuar desde aquí por otra ruta.');
+              paint();
+              grid.querySelector(`[data-cell="${i}"]`)?.focus();
+              return;
+            }
+            if(i===d.start)return;
             if(isVisibleBlock){
               say('Esa casilla tiene un obstáculo. Busca otra alternativa.');
               return;
@@ -428,14 +447,21 @@
               return;
             }
             path.push(i);
+            let triggeredNow=false;
             let statusNote='Propuesta modificada. Puedes seguir explorando y comprobar al terminar.';
             if(mode==='dynamic'&&!dynamicBlocked.length){
               const triggered=Model.resolveDynamicBlock(d,path);
               if(triggered!==null&&!path.includes(triggered)){
                 dynamicBlocked.push(triggered);
+                triggeredNow=true;
                 statusNote='¡Cambio en el recorrido! Se ha bloqueado un paso más adelante. Retrocede si hace falta y busca otra ruta.';
                 event('dynamic_block_triggered',{cell:triggered});
               }
+            }
+            if(!hideObstacles&&i!==d.goal&&!hasFreeVisibleNeighbor(i,new Set(dynamicBlocked))){
+              statusNote=triggeredNow
+                ?'¡Cambio en el recorrido! Se ha bloqueado un paso más adelante y esta salida queda cerrada. Retrocede tocando una casilla anterior de tu ruta o pulsa Retroceder un paso.'
+                :'Desde esta casilla no queda paso libre. Retrocede tocando una casilla anterior de tu ruta o pulsa Retroceder un paso.';
             }
             resetFeedback(statusNote);
             paint();
