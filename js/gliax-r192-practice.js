@@ -1,10 +1,20 @@
 (function (root) {
   'use strict';
 
+  const isOrdinaryStructuredIn = item => {
+    if (root.GliaxExecutiveFamilies?.isOrdinaryStructuredIn) {
+      return root.GliaxExecutiveFamilies.isOrdinaryStructuredIn(item);
+    }
+    return Boolean(item && !item.inquiryEditorial && item.id !== 'IN15' && item.id !== 'IN193-01' &&
+      Array.isArray(item.answerModel?.options) && item.answerModel.options.length >= 2);
+  };
+
   const modes = {
     CP: {label: 'Cambio de plan', area: 'executive'},
     EC: {label: 'Encuentra la contradicción', area: 'attention'},
-    IN: {label: '¿Qué necesitas saber?', area: 'executive'},
+    IN: {label: '¿Qué dato falta?', area: 'executive',
+      supports: (age, level) => candidates({family: 'IN', ageBand: age, level, seed: 'availability', includeEditorial: true})
+        .some(entry => isOrdinaryStructuredIn(entry.item || entry))},
     AR: {label: 'Actúa con reglas', area: 'executive', supports: age => age !== 'early',
       grade: root.GliaxR192AR.gradeRuleAction},
     planning: {label: 'Planificación', area: 'executive',
@@ -22,7 +32,7 @@
 
   function available(area, age, level) {
     return enabled() && ages.includes(age) && levels.includes(level)
-      ? Object.entries(modes).filter(([, mode]) => mode.area === area && (!mode.supports || mode.supports(age)))
+      ? Object.entries(modes).filter(([, mode]) => mode.area === area && (!mode.supports || mode.supports(age, level)))
       : [];
   }
 
@@ -37,7 +47,11 @@
       const slot = [family, ageBand, level].join(':');
       const turn = turns.get(slot) ?? 0;
       const seedForRound = root.GliaxR192Selector.presentationSeed(sessionSeed, query, turn);
-      const pool = candidates({...query, seed: seedForRound, includeEditorial:true});
+      const rawPool = candidates({...query, seed: seedForRound, includeEditorial:true});
+      const pool = family === 'IN' && context.allowLegacyOpenIn !== true
+        ? rawPool.filter(entry => isOrdinaryStructuredIn(entry.item || entry))
+        : rawPool;
+      if (!pool.length) return null;
       const r195 = root.GliaxR195Antirepetition;
       const r195Active = r195?.enabled() === true && !context.sessionOnly;
       // Never silently fall back to the legacy selector when R19.5 is enabled
@@ -252,49 +266,30 @@
 
   function renderInformation(item, {area, assist}, publish) {
     const round = root.GliaxR192IN.startInformation(item);
-    const open = node('div', '', 'r192-open');
-    const label = node('label', 'Escribe tu respuesta');
-    const draft = node('textarea');
-    draft.id = 'r192-open-answer';
-    draft.rows = 3;
-    draft.maxLength = 500;
-    draft.autocomplete = 'off';
-    draft.spellcheck = false;
-    label.htmlFor = draft.id;
-    open.append(label, draft);
-    const hint = node('p');
-    hint.id = 'r192-open-hint';
+    const structuredOptions = round.showOptions('');
+    const wrapper = node('div', '', 'r192-structured-in');
+    const hint = node('p', '', 'r192-structured-in-hint');
+    hint.id = 'r192-structured-hint';
     hint.setAttribute('role', 'status');
     hint.hidden = true;
-    const options = node('div');
+    let usedHint = false;
+    const getSelected = choices(wrapper, 'Elige qué dato o respuesta permite decidir', structuredOptions);
     const hints = button('Necesito una pista', () => {
-      hint.textContent = round.showHint(draft.value);
+      hint.textContent = round.showHint('');
+      usedHint = true;
       assist?.('hint');
       hint.hidden = false;
       hints.disabled = true;
-      if (!open.hidden) {
-        draft.setAttribute('aria-describedby', hint.id);
-        draft.focus();
-      } else options.querySelector('input').focus();
+      wrapper.querySelector('fieldset')?.setAttribute('aria-describedby', hint.id);
+      wrapper.querySelector('input:not(:disabled)')?.focus();
     });
-    const choicesButton = button('Ver alternativas', () => {
-      const assisted = round.showOptions(draft.value);
-      assist?.('options');
-      draft.value = '';
-      open.hidden = true;
-      choicesButton.disabled = true;
-      validSubmit(options, choices(options, 'Elige una opción con ayuda', assisted),
-        id => publish(round.submitChoice(id), round.summary().event.support, round.summary().initial));
-      options.querySelector('input').focus();
-    });
-    const check = button('Comprobar', () => publish(round.submitOpen(draft.value), round.summary().event.support, round.summary().initial), 'primary-btn');
-    open.append(check);
-    if (item.presentation.supervisedOralAvailable) {
-      area.append(node('p', 'También puedes responder en voz alta y pedir a la persona que te acompaña que escriba tu respuesta.'));
-    }
     const help = node('div', '', 'r192-help');
-    help.append(hints, choicesButton);
-    area.append(open, help, hint, options);
+    help.append(hints);
+    validSubmit(wrapper, getSelected, id => {
+      const verdict = round.submitChoice(id);
+      publish(verdict, usedHint ? 'hint' : undefined);
+    });
+    area.append(wrapper, help, hint);
   }
 
   const messages = {
@@ -440,7 +435,10 @@
   function mount(item, ui) {
     const {area, visual, prompt, feedback, next, retry} = ui;
     const section = area.closest('#exercise');
-    const title = item.presentation.prompt ?? item.presentation.q;
+    const rawTitle = item.presentation.prompt ?? item.presentation.q;
+    const title = item.family === 'IN' && isOrdinaryStructuredIn(item)
+      ? String(rawTitle || '').replace(/\s+Explica tu respuesta\.?\s*$/i, '').trim()
+      : rawTitle;
     prompt.textContent = title;
     prompt.tabIndex = -1;
     area.classList.add('r192-response');
@@ -535,5 +533,5 @@
     };
   }
 
-  root.GliaxR192Practice = {available, createSession, mount};
+  root.GliaxR192Practice = {available, createSession, mount, isOrdinaryStructuredIn};
 })(globalThis);

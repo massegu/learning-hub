@@ -183,64 +183,64 @@ def cp_ec(page):
 
 
 def information(page):
+    # P2-02 / P2-04: Executive Functions exposes the 5 operational families and zero open textareas
     choose_profile(page, 'early')
     area(page, 'executive').click()
     set_level(page, 2)
+    expect(page.locator('#executiveFamilyNav [data-exec-filter]')).to_have_count(6)  # Todas + 5 families
+    expect(page.locator('#exerciseModalities .exec-family-band[data-exec-band="organize"]')).to_be_visible()
+    expect(page.locator('#exerciseModalities .exec-family-band[data-exec-band="rules"]')).to_be_visible()
+    expect(page.locator('#exerciseModalities .exec-family-band[data-exec-band="investigate"]')).to_be_visible()
+    expect(page.locator('#exerciseModalities .exec-family-band[data-exec-band="adapt"]')).to_be_visible()
+    expect(page.locator('#exerciseModalities .exec-family-band[data-exec-band="review"]')).to_be_visible()
+
+    # P2-03: Category A IN02 renders directly as deterministic structured selection (zero textarea)
     open_mode(page, 'IN', 'IN02')
-    draft = page.get_by_role('textbox', name='Escribe tu respuesta')
-    expect(page.locator('#exerciseOptions')).to_contain_text('responder en voz alta')
-    expect(page.get_by_role('radio')).to_have_count(0)
+    expect(page.locator('#r192-open-answer')).to_have_count(0)
+    expect(page.locator('#exerciseOptions textarea')).to_have_count(0)
+    expect(page.get_by_role('radio')).to_have_count(3)
     initial = page.evaluate('({requests:__requests.length,saves:__saved.length,results:localStorage.getItem("__mock_exercise_results")})')
-    draft.fill('Niños')
+    # Partial choice gives formative guidance and allows revising without revealing answer
+    page.get_by_role('radio', name='Niños y botes', exact=True).check()
     page.get_by_role('button', name='Comprobar', exact=True).press('Enter')
     expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'partial')
-    expect(page.locator('#exerciseFeedback')).to_contain_text('espontánea')
+    # Optional hint remains keyboard accessible
     page.get_by_role('button', name='Necesito una pista').press('Enter')
     expect(page.locator('#exerciseOptions')).to_contain_text('qué dos grupos puedes comparar')
-    expect(draft).to_be_focused()
-    expect(draft).to_have_attribute('aria-describedby', 'r192-open-hint')
-    draft.fill('texto sintético sin interpretación')
-    page.get_by_role('button', name='Comprobar', exact=True).press('Enter')
-    expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'uninterpretable')
-    expect(page.locator('#exerciseFeedback')).to_contain_text('con pista')
-    page.get_by_role('button', name='Ver alternativas').press('Enter')
-    expect(draft).not_to_be_visible()
+    # Correct choice succeeds deterministically with hint provenance
     page.get_by_role('radio', name='Niños y pinceles', exact=True).check()
     page.get_by_role('button', name='Comprobar', exact=True).press('Enter')
     expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'correct')
-    expect(page.locator('#exerciseFeedback')).to_contain_text('con alternativas')
+    expect(page.locator('#exerciseFeedback')).to_contain_text('con pista')
     assert page.evaluate('({requests:__requests.length,saves:__saved.length,results:localStorage.getItem("__mock_exercise_results")})') == initial
-    area(page, 'attention').click()
-    expect(page.locator('#r192-open-answer')).to_have_count(0)
-    assert page.evaluate('!JSON.stringify(localStorage).includes("texto sintético")')
 
+    # Junior L3: both IN06 and IN-06 complete-data render structured options without "Explica tu respuesta."
     choose_profile(page, 'junior')
     area(page, 'executive').click()
     set_level(page, 3)
     open_mode(page, 'IN')
-    answers = {'IN06': 'Depende del tiempo de viaje', 'IN-06 complete-data': 'Sí, llego a las 16:50'}
-    if current_case(page) not in answers:
-        new_round_until(page, "['IN06','IN-06 complete-data'].includes(__r4Round.id)")
+    answers = {'IN06': 'No se sabe sin conocer la duración del trayecto', 'IN-06 complete-data': 'Sí, llego a las 16:50'}
     first = current_case(page)
+    assert first in answers, first
     for index in range(2):
-        if index and current_case(page) not in answers:
-            new_round_until(page, "['IN06','IN-06 complete-data'].includes(__r4Round.id)")
         item = current_case(page)
+        assert item in answers, item
         if index:
             assert item != first
-        page.get_by_role('textbox', name='Escribe tu respuesta').fill(answers[item])
+        expect(page.locator('#exerciseOptions textarea')).to_have_count(0)
+        expect(page.locator('#exercisePrompt')).not_to_contain_text('Explica tu respuesta')
+        page.get_by_role('radio', name=answers[item], exact=True).check()
         page.get_by_role('button', name='Comprobar', exact=True).click()
         expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'correct')
         if not index:
             page.locator('#exerciseNext').press('Enter')
-    choose_profile(page, 'early')
+
+    # Category B/C open-text IN cases (IN15, IN193-B9-01) must be excluded from ordinary catalog
+    choose_profile(page, 'teen')
     area(page, 'executive').click()
-    set_level(page, 1)
-    open_mode(page, 'IN', 'IN193-B9-01')
-    answer = page.evaluate("()=>__r4Round.answerModel.sets[0].join(' y ')")
-    page.get_by_role('textbox', name='Escribe el dato que falta').fill(answer)
-    page.get_by_role('button', name='Comprobar', exact=True).click()
-    expect(page.locator('#exerciseFeedback')).to_have_attribute('data-status', 'correct')
+    set_level(page, 3)
+    expect(page.locator('[data-r192-family="IN"]')).to_have_count(0)
+    expect(page.locator('#cognitiveFamilyModes [data-cognitive-family="information"]')).to_be_visible()
     assert_width(page)
 
 

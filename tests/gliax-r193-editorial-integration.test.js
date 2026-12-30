@@ -29,6 +29,26 @@ test('editorial cases are unique and routed through their production practice se
         const slotIds = new Set(expanded.map(candidate => candidate.id));
         const slotAuthored = expanded.filter(candidate => candidate.item.editorial);
         const session = GliaxR192Practice.createSession('editorial-integration');
+        if (family === 'IN') {
+          // P2-03: All 60 editorial IN cases stay preserved and reversibly available in candidates,
+          // while ordinary practice restricts IN to Category A structured cases (zero open text).
+          assert.ok(slotAuthored.length > 0, label);
+          slotAuthored.forEach(candidate => seen.add(candidate.id));
+          const structuredOnly = expanded.filter(candidate => GliaxR192Practice.isOrdinaryStructuredIn(candidate.item));
+          if (!structuredOnly.length) {
+            assert.equal(GliaxR192Practice.available(area, ageBand, level).some(([key]) => key === family), false, label);
+            assert.equal(session.next(family, area, ageBand, level), null, label);
+            continue;
+          }
+          const round = session.next(family, area, ageBand, level);
+          assert.ok(round && GliaxR192Practice.isOrdinaryStructuredIn(round), label);
+          assert.equal(round.caseCount, structuredOnly.length, label);
+          // Reversible legacy mode still routes all editorial IN cases intact
+          const legacySession = GliaxR192Practice.createSession('editorial-integration', {allowLegacyOpenIn: true});
+          const legacyRound = legacySession.next(family, area, ageBand, level);
+          assert.equal(legacyRound.caseCount, expanded.length, label);
+          continue;
+        }
         if (!GliaxR192Practice.available(area, ageBand, level).some(([key]) => key === family)) {
           assert.equal(expanded.length, 0, label);
           assert.equal(session.next(family, area, ageBand, level), null, label);

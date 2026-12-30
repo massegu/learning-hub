@@ -1564,7 +1564,6 @@
     const hiddenByEditorial=new Set([
       ...(localKeys.has('EC')?['contradiction']:[]),
       ...(localKeys.has('CP')?['change']:[]),
-      ...(localKeys.has('IN')?['information']:[]),
     ]);
     const families=[...new Set(cognitiveBank.map(it=>it.cognitiveTask.kind==='guidedWait'?'wait':it.cognitiveTask.kind==='ruleDiscovery'?'rules':it.cognitiveTask.kind))].filter(kind=>kind!=='wait'&&!hiddenByEditorial.has(kind));
     if(subject==='attention'&&families.includes('contradiction')&&!guidedSession?.randomFamilies)cognitiveFamily='contradiction';
@@ -1647,13 +1646,17 @@
       if(r195VisualPilot)$$('#exerciseModalities .activity-toolbar [aria-pressed]').forEach(button=>{if(!button.dataset.r195Visual)button.setAttribute('aria-pressed','false');});
       if(focusedVisual)visualButtons.querySelector(`[data-r195-visual="${focusedVisual}"]`)?.focus();
     }
+    const execFamilyTitle=syncExecutiveFamiliesHub(route);
     const breadcrumb=$('#exerciseBreadcrumb');
     if(breadcrumb){
-      const activeBtn=$$('#exerciseModalities button[aria-pressed="true"]').find(b=>!b.closest('.hidden'));
+      const activeBtn=$$('#exerciseModalities .activity-toolbar button[aria-pressed="true"]').find(b=>!b.closest('.hidden'));
       const areaLabel=$('#exerciseHeading')?.textContent||m.name;
-      breadcrumb.textContent=activeBtn?`${areaLabel} · ${activeBtn.textContent.trim()}`:areaLabel;
+      const parts=[areaLabel];
+      if(execFamilyTitle)parts.push(execFamilyTitle);
+      if(activeBtn)parts.push(activeBtn.textContent.trim());
+      breadcrumb.textContent=parts.join(' · ');
     }
-    const hasAvailableModality=$$('#exerciseModalities button').some(button=>{
+    const hasAvailableModality=$$('#exerciseModalities .activity-toolbar button').some(button=>{
       const hiddenAncestor=button.closest('.hidden');
       return !hiddenAncestor||hiddenAncestor.id==='exerciseModalities';
     });
@@ -1664,6 +1667,107 @@
     renderSchoolTaskGuide();
     newExercise();
   }
+  let executiveFamilyFilter='';
+  function syncExecutiveFamiliesHub(route){
+    const section=$('#exerciseModalities');
+    const nav=$('#executiveFamilyNav');
+    const toolbar=$('#exerciseModalities .activity-toolbar');
+    const registry=window.GliaxExecutiveFamilies;
+    if(!section||!nav||!toolbar)return '';
+    toolbar.querySelectorAll('.exec-family-band').forEach(el=>el.remove());
+    toolbar.querySelectorAll('button[data-exec-family]').forEach(btn=>{delete btn.dataset.execFamily;});
+    section.classList.remove('exec-theme-explora','exec-theme-desafia','exec-theme-resuelve');
+    toolbar.classList.remove('exec-five-families');
+    delete toolbar.dataset.execFilter;
+    if(subject!=='executive'||!registry||guidedSession?.randomFamilies){
+      executiveFamilyFilter='';
+      nav.classList.add('hidden');
+      nav.replaceChildren();
+      $('#exerciseModalitiesTitle').textContent='Elige tipo de ejercicio';
+      return '';
+    }
+    const theme=registry.ageIdentity(route);
+    section.classList.add('exec-theme-'+theme);
+    toolbar.classList.add('exec-five-families');
+    $('#exerciseModalitiesTitle').textContent='Elige una familia y actividad';
+    const isVisible=btn=>btn&&!btn.classList.contains('hidden')&&!btn.closest('.hidden');
+    const tag=(btn,key)=>{
+      if(!btn)return;
+      const meta=registry.activityForKey(key);
+      if(!meta)return;
+      btn.dataset.execFamily=meta.family;
+      if(meta.hint)btn.title=meta.hint;
+    };
+    tag($('#documentModeSwitch [data-documents="false"]'),'executed:plan');
+    tag($('#documentModeSwitch [data-documents="true"]'),'documents:true');
+    tag($('#miraModeButton'),'interaction:mira');
+    tag($('#interactionKindSwitch [data-interaction-kind="auditory"]'),'interaction:auditory');
+    tag($('#miraChoices [data-interaction-kind="movement"]'),'interaction:movement');
+    tag($('#miraChoices [data-interaction-kind="symbols"]'),'interaction:symbols');
+    tag($('#digitalModeButton'),'digital:executive');
+    $$('#cognitiveFamilyModes button[data-cognitive-family]').forEach(btn=>{
+      const key=btn.dataset.cognitiveFamily;
+      if(!key){btn.dataset.execFamily='session';btn.title='Combina actividades variadas de Funciones ejecutivas sin salir del área.';return;}
+      tag(btn,'cognitive:'+key);
+    });
+    $$('#r192Modalities button[data-r192-family]').forEach(btn=>tag(btn,'r192:'+btn.dataset.r192Family));
+    $$('#r195VisualModalities button[data-r195-visual]').forEach(btn=>tag(btn,'visual:'+btn.dataset.r195Visual));
+    const newRoundBtn=$('#r192NewRound');
+    if(newRoundBtn)newRoundBtn.dataset.execFamily='session';
+
+    const visibleFamilies=registry.FAMILIES.filter(fam=>
+      $$('#exerciseModalities .activity-toolbar button[data-exec-family="'+fam.id+'"]').some(isVisible)
+    );
+    if(executiveFamilyFilter&&!visibleFamilies.some(f=>f.id===executiveFamilyFilter))executiveFamilyFilter='';
+    if(executiveFamilyFilter)toolbar.dataset.execFilter=executiveFamilyFilter;
+
+    const activeBtn=$$('#exerciseModalities .activity-toolbar button[aria-pressed="true"]').find(b=>isVisible(b)&&b.dataset.execFamily&&b.dataset.execFamily!=='session');
+    const activeFamilyId=activeBtn?.dataset.execFamily||'';
+
+    for(const fam of visibleFamilies){
+      const band=document.createElement('div');
+      band.className='exec-family-band';
+      band.dataset.execBand=fam.id;
+      band.dataset.accent=fam.accent;
+      band.setAttribute('role','heading');
+      band.setAttribute('aria-level','5');
+      band.innerHTML=`<span class="exec-family-icon">${fam.icon}</span><div class="exec-family-copy"><span class="exec-family-title"></span><span class="exec-family-desc"></span></div>`;
+      band.querySelector('.exec-family-title').textContent=fam.title;
+      band.querySelector('.exec-family-desc').textContent=fam.summary;
+      toolbar.append(band);
+    }
+    if($$('#exerciseModalities .activity-toolbar button[data-exec-family="session"]').some(isVisible)){
+      const utilBand=document.createElement('div');
+      utilBand.className='exec-family-band exec-family-band-utility';
+      utilBand.dataset.execBand='session';
+      utilBand.innerHTML='<div class="exec-family-copy"><span class="exec-family-title">Práctica combinada del área</span><span class="exec-family-desc">Mezcla actividades de Funciones ejecutivas sin cambiar de área.</span></div>';
+      toolbar.append(utilBand);
+    }
+
+    nav.classList.remove('hidden');
+    nav.replaceChildren();
+    const makeFilter=(id,label,iconHtml)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='exec-filter-btn';
+      btn.dataset.execFilter=id;
+      btn.setAttribute('aria-pressed',String(executiveFamilyFilter===id));
+      if(id&&id===activeFamilyId)btn.dataset.activeFamily='true';
+      if(iconHtml)btn.innerHTML=iconHtml;
+      const span=document.createElement('span');
+      span.textContent=label;
+      btn.append(span);
+      btn.onclick=()=>{
+        executiveFamilyFilter=id;
+        if(id)toolbar.dataset.execFilter=id;else delete toolbar.dataset.execFilter;
+        $$('#executiveFamilyNav button[data-exec-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.execFilter===executiveFamilyFilter)));
+      };
+      return btn;
+    };
+    nav.append(makeFilter('',`Todas (${visibleFamilies.length})`,''));
+    for(const fam of visibleFamilies)nav.append(makeFilter(fam.id,fam.title,fam.icon));
+    return activeFamilyId?registry.FAMILY_BY_ID[activeFamilyId]?.title||'':'';
+  }
   $('#mathProblemMode').onclick=()=>{mathProblems=!mathProblems;setupExercise();};
   $('#digitalModeButton').onclick=()=>{
     digitalOnly=!digitalOnly;
@@ -1673,6 +1777,7 @@
   };
   $('#exerciseModalities').addEventListener('click',event=>{
     const button=event.target.closest('button');
+    if(button&&button.dataset.execFilter!==undefined)return;
     if(button&&!button.dataset.r192Family&&button.id!=='r192NewRound'){r192Family='';r192Round=null;}
     if(button&&!button.dataset.r195Visual){r195VisualPilot='';}
     if(button&&button.id!=='digitalModeButton')digitalOnly=false;
@@ -1754,13 +1859,18 @@
   };
   $('#wordFitMode').onclick=()=>{mode='vocabulary';cognitiveOnly=true;cognitiveFamily='words';executedOnly=false;photoOnly=false;documentOnly=false;interactionOnly=false;memoryAudioOnly=false;setupExercise();};
   function startRandomSession(){
-    const domains=ageData().subjects.filter(domain=>!['reading','middleReading','literacy'].includes(domain));
-    const options=domains.flatMap(domain=>
+    const domains=subject==='executive'
+      ? ['executive']
+      : ageData().subjects.filter(domain=>!['reading','middleReading','literacy'].includes(domain));
+    const cognitiveOptions=domains.flatMap(domain=>
       window.ModalityCatalog.forArea(profile,domain,state.levels[domain]||1).cognitiveKinds
         .filter(kind=>!['guidedWait','rules','falling'].includes(kind))
         .map(family=>({domain,family})));
-    if(domains.includes('executive'))options.push({domain:'executive',family:'executed:plan'});
-    beginRandomSession([...new Map(shuffle(options).map(option=>[option.family,option])).values()]);
+    const uniqueCognitive=[...new Map(shuffle(cognitiveOptions).map(option=>[option.family,option])).values()];
+    const sequence=subject==='executive'
+      ? [...uniqueCognitive,{domain:'executive',family:'executed:plan'}]
+      : [...new Map(shuffle([...uniqueCognitive,...(domains.includes('executive')?[{domain:'executive',family:'executed:plan'}]:[])]).map(option=>[option.family,option])).values()];
+    beginRandomSession(sequence);
   }
   function beginRandomSession(sequence){
     if(!sequence.length)return;
@@ -3044,7 +3154,7 @@
     state.levels[subject] = Number(e.target.value);
     if(window.AgeStages.forProfile(profile))profile.progress={...profile.progress,_levelCheckpoints:{...profile.progress?._levelCheckpoints,[subject]:{attempt:state.totalAttempts}}};
     await persist();
-    if(window.GliaxR195VisualModel?.enabled?.(window)){
+    if(subject==='executive'||window.GliaxR195VisualModel?.enabled?.(window)){
       setupExercise();
       return;
     }

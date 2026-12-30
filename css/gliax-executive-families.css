@@ -1,0 +1,298 @@
+/* GLIAX MVP-RD01 (P2) — Five-family Executive Functions hub & structured IN UI */
+
+#executiveFamilyNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+#executiveFamilyNav.hidden {
+  display: none !important;
+}
+
+.exec-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line, #d5dde5);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+  color: var(--ink, #173042);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.exec-filter-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.exec-filter-btn:hover {
+  border-color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 7%, var(--card, #ffffff));
+}
+
+.exec-filter-btn[aria-pressed="true"] {
+  background: var(--accent, #1f5f4a);
+  border-color: var(--accent, #1f5f4a);
+  color: #ffffff;
+}
+
+.exec-filter-btn[data-active-family="true"]:not([aria-pressed="true"]) {
+  border-color: var(--accent, #1f5f4a);
+  box-shadow: inset 0 0 0 1px var(--accent, #1f5f4a);
+}
+
+.exec-filter-btn:focus-visible {
+  outline: 3px solid var(--accent, #2563eb);
+  outline-offset: 2px;
+}
+
+/* Five-family organized toolbar: preserves display:contents on internal mode-switch wrappers
+   while visually grouping every real modality button cleanly under its primary family. */
+#appShell #exerciseModalities .activity-toolbar.exec-five-families {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px 10px;
+  padding: 14px 16px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--line, #d8e2ea);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+#appShell #exerciseModalities .activity-toolbar.exec-five-families > .mode-switch:not(.hidden),
+#appShell #exerciseModalities .activity-toolbar.exec-five-families > #r192Modalities:not(.hidden),
+#appShell #exerciseModalities .activity-toolbar.exec-five-families > #r192Modalities:not(.hidden) > .mode-switch,
+#appShell #exerciseModalities .activity-toolbar.exec-five-families #miraChoices:not(.hidden) {
+  display: contents !important;
+}
+
+.exec-family-band {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 0 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line, #d8e2ea) 80%, transparent);
+}
+
+.exec-family-band:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.exec-family-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.exec-family-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.exec-family-band[data-accent="emerald"] .exec-family-icon { background: #e6f6ef; color: #16654a; }
+.exec-family-band[data-accent="indigo"] .exec-family-icon  { background: #eaecfd; color: #3730a3; }
+.exec-family-band[data-accent="amber"] .exec-family-icon   { background: #fef3dc; color: #9a5804; }
+.exec-family-band[data-accent="coral"] .exec-family-icon   { background: #fdebe7; color: #a63d28; }
+.exec-family-band[data-accent="sky"] .exec-family-icon     { background: #e5f3fb; color: #0f5f8a; }
+
+.exec-family-copy {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.exec-family-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 760;
+  color: var(--ink, #142b3c);
+}
+
+.exec-family-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted, #4f6476);
+  line-height: 1.35;
+}
+
+/* Flex ordering places each button immediately beneath its family band */
+.exec-family-band[data-exec-band="organize"] { order: 10; }
+.activity-toolbar.exec-five-families [data-exec-family="organize"] { order: 11; }
+
+.exec-family-band[data-exec-band="rules"] { order: 20; }
+.activity-toolbar.exec-five-families [data-exec-family="rules"] { order: 21; }
+.activity-toolbar.exec-five-families #miraChoices button { order: 22; }
+
+.exec-family-band[data-exec-band="investigate"] { order: 30; }
+.activity-toolbar.exec-five-families [data-exec-family="investigate"] { order: 31; }
+
+.exec-family-band[data-exec-band="adapt"] { order: 40; }
+.activity-toolbar.exec-five-families [data-exec-family="adapt"] { order: 41; }
+
+.exec-family-band[data-exec-band="review"] { order: 50; }
+.activity-toolbar.exec-five-families [data-exec-family="review"] { order: 51; }
+
+.exec-family-band[data-exec-band="session"] { order: 60; }
+.activity-toolbar.exec-five-families [data-exec-family="session"] { order: 61; }
+
+#appShell #exerciseModalities .activity-toolbar.exec-five-families button:not(.hidden) {
+  flex: 0 1 auto;
+  width: auto !important;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* Active single-family filter hides non-selected bands and buttons cleanly */
+.activity-toolbar.exec-five-families[data-exec-filter="organize"] .exec-family-band:not([data-exec-band="organize"]):not([data-exec-band="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="organize"] button[data-exec-family]:not([data-exec-family="organize"]):not([data-exec-family="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="rules"] .exec-family-band:not([data-exec-band="rules"]):not([data-exec-band="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="rules"] button[data-exec-family]:not([data-exec-family="rules"]):not([data-exec-family="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="investigate"] .exec-family-band:not([data-exec-band="investigate"]):not([data-exec-band="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="investigate"] button[data-exec-family]:not([data-exec-family="investigate"]):not([data-exec-family="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="adapt"] .exec-family-band:not([data-exec-band="adapt"]):not([data-exec-band="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="adapt"] button[data-exec-family]:not([data-exec-family="adapt"]):not([data-exec-family="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="review"] .exec-family-band:not([data-exec-band="review"]):not([data-exec-band="session"]),
+.activity-toolbar.exec-five-families[data-exec-filter="review"] button[data-exec-family]:not([data-exec-family="review"]):not([data-exec-family="session"]) {
+  display: none !important;
+}
+
+/* Evolutionary aesthetic identities: Explora (6-10), Desafía (11-12), Resuelve (13-18) */
+#exerciseModalities.exec-theme-explora .activity-toolbar.exec-five-families {
+  border-radius: 20px;
+  border-color: #cde2d7;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5fbf8 100%);
+}
+#exerciseModalities.exec-theme-explora .exec-filter-btn {
+  border-radius: 999px;
+}
+#exerciseModalities.exec-theme-explora .exec-family-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+}
+#exerciseModalities.exec-theme-explora .activity-toolbar.exec-five-families button:not(.hidden) {
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+#exerciseModalities.exec-theme-desafia .activity-toolbar.exec-five-families {
+  border-radius: 12px;
+  border: 1.5px solid #b9ccde;
+  background: linear-gradient(180deg, #f8fbff 0%, #f1f6fc 100%);
+}
+#exerciseModalities.exec-theme-desafia .exec-filter-btn {
+  border-radius: 10px;
+  border-color: #bfd0e0;
+}
+#exerciseModalities.exec-theme-desafia .exec-family-icon {
+  border-radius: 8px;
+}
+#exerciseModalities.exec-theme-desafia .activity-toolbar.exec-five-families button:not(.hidden) {
+  border-radius: 10px;
+  border-color: #c5d4e3;
+}
+
+#exerciseModalities.exec-theme-resuelve .activity-toolbar.exec-five-families {
+  border-radius: 8px;
+  border-color: #d6dde5;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  padding: 12px 14px;
+}
+#exerciseModalities.exec-theme-resuelve .exec-filter-btn {
+  border-radius: 7px;
+  font-weight: 600;
+}
+#exerciseModalities.exec-theme-resuelve .exec-family-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+#exerciseModalities.exec-theme-resuelve .activity-toolbar.exec-five-families button:not(.hidden) {
+  border-radius: 8px;
+}
+
+/* Structured Category A IN exercise styling */
+.r192-structured-in .r192-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line, #d4dde6);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  cursor: pointer;
+}
+
+.r192-structured-in .r192-choice:has(input:checked) {
+  border-color: var(--accent, #1f5f4a);
+  background: color-mix(in srgb, var(--accent, #1f5f4a) 8%, var(--card, #ffffff));
+}
+
+.r192-structured-in-hint {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f4f7fa;
+  color: var(--ink, #1c3144);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 699px) {
+  #executiveFamilyNav {
+    gap: 6px;
+  }
+  .exec-filter-btn {
+    padding: 7px 11px;
+    font-size: 0.85rem;
+  }
+  #appShell #exerciseModalities .activity-toolbar.exec-five-families {
+    padding: 12px;
+    gap: 8px;
+  }
+  #appShell #exerciseModalities .activity-toolbar.exec-five-families button:not(.hidden) {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  .exec-family-copy {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exec-filter-btn {
+    transition: none;
+  }
+}
