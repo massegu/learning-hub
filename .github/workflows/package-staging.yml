@@ -14,7 +14,7 @@ on:
       target_sha:
         description: 'Commit SHA exacto (40 hex) aprobado para empaquetar en Staging'
         required: true
-        default: '4e820cdb069ee80ef1ed877bc4891766dd8c3599'
+        default: '4cce761a194c3e90cf4f053d27c8b5af5e669853'
         type: string
 
 permissions:
@@ -27,7 +27,7 @@ concurrency:
 env:
   # Single pinned source of truth for the authorized Staging candidate commit.
   # Update this SHA explicitly when approving future Staging releases.
-  ALLOWED_CANDIDATE_SHA: '4e820cdb069ee80ef1ed877bc4891766dd8c3599'
+  ALLOWED_CANDIDATE_SHA: '4cce761a194c3e90cf4f053d27c8b5af5e669853'
   GLIAX_STAGING_REF: 'wejcfaralctolzxjbcil'
   GLIAX_STAGING_ORIGIN: 'https://gliax-staging.pages.dev'
 
