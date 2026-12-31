@@ -296,3 +296,35 @@
     transition: none;
   }
 }
+
+/* Staged P2 Lote 1 (37 B) accessible controls — not exposed in active catalog */
+.p2-lote1-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #d5dde5);
+  background: var(--card, #ffffff);
+  cursor: pointer;
+}
+.p2-lote1-choice:focus-within {
+  outline: 2px solid var(--accent, #1f5f4a);
+  outline-offset: 2px;
+}
+.p2-lote1-phase2 {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #d5dde5);
+  background: #f8fafc;
+}
+.p2-lote1-p2-heading {
+  margin: 0 0 8px;
+}
+.p2-lote1-submit,
+.p2-lote1-p2-submit,
+.p2-lote1-reset {
+  min-height: 44px;
+}
